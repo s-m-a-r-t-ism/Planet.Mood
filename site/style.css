@@ -145,6 +145,7 @@ main { max-width: 1440px; margin: 0 auto; }
 }
 .zoom button:hover { color: var(--ink); border-color: var(--muted); }
 .zoom svg { width: 16px; height: 16px; }
+.zoom button[hidden] { display: none; }
 
 .tip {
   position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;

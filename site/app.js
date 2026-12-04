@@ -45,7 +45,7 @@
 <h3>What we calculate</h3>
 <p>Once a day we take GDELT’s list of events from the previous day, group them by the <strong>country where the event takes place</strong>, and average the tone of all articles covering them, weighted by how many articles there were. Roughly a million article mentions go into each day.</p>
 <h3>Reading the colours</h3>
-<p>News is negative on average, so the world’s “neutral” sits below zero, typically around −1.8. Colours are therefore relative to the <strong>world norm</strong>: the average global tone across all the days on the slider. <span class="up">Blue</span> means coverage brighter than the norm, <span class="down">orange</span> darker. Hatched countries had fewer than ${MIN_N} article mentions that day, too few to say anything.</p>
+<p>News is negative on average, so the world’s “neutral” sits below zero, currently <span class="norm-val">around −2</span>. Colours are therefore relative to the <strong>world norm</strong>: the average global tone across all the days on the slider. <span class="up">Blue</span> means coverage brighter than the norm, <span class="down">orange</span> darker. Hatched countries had fewer than ${MIN_N} article mentions that day, too few to say anything.</p>
 <p>The big word at the top compares the world’s tone that day with the same norm: from <em>grim</em> through <em>uneasy</em> and <em>steady</em> to <em>bright</em>.</p>
 <h3>What this is not</h3>
 <ul>
@@ -92,7 +92,7 @@
 <h3>Wat we berekenen</h3>
 <p>Eén keer per dag nemen we GDELT’s lijst met gebeurtenissen van de vorige dag, groeperen die per <strong>land waar de gebeurtenis plaatsvindt</strong>, en middelen de toon van alle artikelen erover, gewogen naar het aantal artikelen. Per dag gaat het om ongeveer een miljoen artikelvermeldingen.</p>
 <h3>De kleuren lezen</h3>
-<p>Nieuws is gemiddeld negatief, dus het “neutrale” punt van de wereld ligt onder nul, meestal rond −1,8. De kleuren zijn daarom relatief ten opzichte van de <strong>wereldnorm</strong>: de gemiddelde wereldwijde toon over alle dagen op de schuifbalk. <span class="up">Blauw</span> betekent zonniger dan de norm, <span class="down">oranje</span> somberder. Gearceerde landen hadden die dag minder dan ${MIN_N} artikelvermeldingen, te weinig om iets over te zeggen.</p>
+<p>Nieuws is gemiddeld negatief, dus het “neutrale” punt van de wereld ligt onder nul, nu <span class="norm-val">rond −2</span>. De kleuren zijn daarom relatief ten opzichte van de <strong>wereldnorm</strong>: de gemiddelde wereldwijde toon over alle dagen op de schuifbalk. <span class="up">Blauw</span> betekent zonniger dan de norm, <span class="down">oranje</span> somberder. Gearceerde landen hadden die dag minder dan ${MIN_N} artikelvermeldingen, te weinig om iets over te zeggen.</p>
 <p>Het grote woord bovenaan vergelijkt de toon van de wereld die dag met dezelfde norm: van <em>grimmig</em> via <em>onrustig</em> en <em>kalm</em> tot <em>zonnig</em>.</p>
 <h3>Wat dit níet is</h3>
 <ul>
@@ -430,7 +430,7 @@
   function renderRanks() {
     const r = ranked();
     const row = ([iso, v]) => {
-      const x = Math.max(0.04, Math.min(1, Math.abs(v - S.norm) / (SPAN * 1.6)));
+      const x = Math.max(0.04, Math.min(1, Math.abs(v - S.norm) / (SPAN * 2.6)));
       return `<li><button type="button" data-id="${iso}"><span class="rk-name">${name(iso)}</span><span class="rk-val">${fmtTone(v)}<span class="rk-bar" aria-hidden="true"><i style="width:${(x * 100).toFixed(0)}%;background:${colorOf(v)}"></i></span></span></button></li>`;
     };
     $("#topList").innerHTML = r.slice(0, 5).map(row).join("");
@@ -588,6 +588,7 @@
     document.querySelectorAll("[data-i18n]").forEach(el => { const v = T[S.lang][el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
     $("#howText").innerHTML = t("how");
+    if (S.hist) $("#howText .norm-val").textContent = fmtTone(S.norm);
     $("#footText").innerHTML = t("footer");
     $("#play").setAttribute("aria-label", S.playing ? t("pause") : t("play"));
     if (S.hist) {
