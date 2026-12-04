@@ -1,0 +1,71 @@
+name: Update data and deploy
+
+on:
+  schedule:
+    # GDELT publishes yesterday's file in the US morning; try a few times a day.
+    - cron: "25 7 * * *"
+    - cron: "25 12 * * *"
+    - cron: "25 17 * * *"
+    - cron: "25 22 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back to fill"
+        required: false
+        default: "120"
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: planet-mood
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install pillow==11.*
+
+      - name: Fetch GDELT and aggregate
+        # a failing download must never take the site down: keep the last good data
+        run: python scripts/update.py --days "${{ github.event.inputs.days || '120' }}" || echo "::warning::update.py failed, keeping previous data"
+
+      - name: Share images and permalink pages
+        run: python scripts/build_pages.py
+
+      - name: Commit data
+        run: |
+          git config user.name "planet-mood-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data site/og site/d site/c site/sitemap.xml
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "data: $(python -c "import json;print(json.load(open('site/data/latest.json'))['date'])")"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
