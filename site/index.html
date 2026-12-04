@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Planet's Mood · the daily tone of the world's news</title>
+<meta name="description" content="Every day, millions of news articles about every country on Earth, read for their tone. A living map of how the world's news feels, updated daily from GDELT.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="canonical" href="https://s-m-a-r-t-ism.github.io/Planet.Mood/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Planet's Mood">
+<meta property="og:title" content="The Planet's Mood">
+<meta property="og:description" content="How does the world's news feel today? A daily map of the tone of news coverage for every country.">
+<meta property="og:url" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/">
+<meta property="og:image" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/og/latest.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="World map coloured by the tone of today's news per country">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Planet's Mood">
+<meta name="twitter:description" content="How does the world's news feel today? A daily map of the tone of news coverage for every country.">
+<meta name="twitter:image" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/og/latest.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/serif-400i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"The Planet's Mood","description":"Daily article-weighted average tone of world news per country, derived from the GDELT Event Database.","url":"https://s-m-a-r-t-ism.github.io/Planet.Mood/","isBasedOn":"https://www.gdeltproject.org/","license":"https://www.gdeltproject.org/about.html#termsofuse"}</script>
+</head>
+<body>
+<a class="skip" href="#explore" data-i18n="skip">Skip to country list</a>
+
+<header class="top">
+  <a class="mark" href="./" aria-label="The Planet's Mood, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 16h26M16 2.5c-4.5 4-6.5 8.5-6.5 13.5s2 9.5 6.5 13.5M16 2.5c4.5 4 6.5 8.5 6.5 13.5s-2 9.5-6.5 13.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="16" cy="16" r="4" fill="var(--mood, currentColor)"/></svg>
+    <span>The Planet’s Mood</span>
+  </a>
+  <nav class="top-actions">
+    <a href="#how" class="link-how" data-i18n="how_short">How it works</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="nl" aria-pressed="false">NL</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-live="polite">
+    <p class="kicker"><span id="dateLong">&nbsp;</span> <span class="dot" aria-hidden="true">·</span> <span data-i18n="kicker">the tone of the world’s news</span></p>
+    <h1 class="headline"><span id="hl-pre">Today the planet feels</span> <em id="moodWord" class="mood-word">…</em><span id="hl-post">.</span></h1>
+    <div class="hero-meta">
+      <div class="stat">
+        <span class="stat-num" id="globalTone">&nbsp;</span>
+        <span class="stat-label" data-i18n="avg_tone">average tone</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="globalN">&nbsp;</span>
+        <span class="stat-label" data-i18n="mentions">article mentions read</span>
+      </div>
+      <div class="stat stat-wide">
+        <svg id="globalSpark" class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="stat-label" id="globalCompare">&nbsp;</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="mapwrap" aria-label="World map">
+    <div class="map" id="map">
+      <svg id="mapSvg" role="img" aria-labelledby="mapTitle" preserveAspectRatio="xMidYMid meet">
+        <title id="mapTitle">World map, each country coloured by the tone of news coverage</title>
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="5" height="5" fill="var(--nodata)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--nodata-line)" stroke-width="1.4"/>
+          </pattern>
+          <radialGradient id="glow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1b2431"/><stop offset="1" stop-color="#0f141b"/></radialGradient>
+        </defs>
+        <g id="viewport">
+          <path id="sphere" fill="url(#glow)"/>
+          <path id="grat" class="grat"/>
+          <g id="countries"></g>
+          <g id="dots"></g>
+          <path id="selOutline" class="sel-outline"/>
+        </g>
+      </svg>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomReset" aria-label="Reset view" hidden>⤺</button>
+      </div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="loading" id="loading"><span></span><span data-i18n="loading">Reading the news…</span></div>
+    </div>
+
+    <div class="under-map">
+      <div class="legend" aria-label="Colour legend">
+        <div class="legend-bar" aria-hidden="true"></div>
+        <div class="legend-labels">
+          <span data-i18n="darker">darker</span>
+          <span data-i18n="world_avg" class="legend-mid">world norm</span>
+          <span data-i18n="brighter">brighter</span>
+        </div>
+        <div class="legend-nodata"><i aria-hidden="true"></i><span data-i18n="nodata">too little coverage</span></div>
+      </div>
+
+      <div class="timeline">
+        <button type="button" id="play" class="play" aria-label="Play the last weeks">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4l10 6-10 6z"/><g class="i-pause"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></g></svg>
+        </button>
+        <div class="slider">
+          <input type="range" id="dateSlider" min="0" max="0" value="0" step="1" aria-label="Date">
+          <div class="slider-ends"><span id="dateFirst"></span><span id="dateLast"></span></div>
+        </div>
+        <output id="dateShort" for="dateSlider"></output>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" hidden aria-labelledby="pName">
+    <button type="button" class="panel-close" id="panelClose" aria-label="Close">×</button>
+    <p class="panel-kicker" data-i18n="coverage_of">News coverage of</p>
+    <h2 id="pName"></h2>
+    <div class="panel-score">
+      <span class="swatch" id="pSwatch"></span>
+      <div>
+        <span class="p-tone" id="pTone"></span>
+        <span class="p-sub" id="pVsWorld"></span>
+      </div>
+    </div>
+    <dl class="p-facts">
+      <div><dt data-i18n="vs_week">vs. previous week</dt><dd id="pTrend"></dd></div>
+      <div><dt data-i18n="mentions_short">article mentions</dt><dd id="pN"></dd></div>
+      <div><dt data-i18n="conflict">conflict-related</dt><dd id="pConf"></dd></div>
+      <div><dt data-i18n="rank">rank today</dt><dd id="pRank"></dd></div>
+    </dl>
+    <svg id="pSpark" class="spark spark-lg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <p class="p-spark-label" id="pSparkLabel"></p>
+    <div id="pStories"></div>
+    <button type="button" class="share-country" id="pShare"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="share_country">Share this country</span></button>
+  </aside>
+
+  <section class="explore" id="explore">
+    <div class="find">
+      <label for="search" data-i18n="find">Find a country</label>
+      <div class="find-row">
+        <input id="search" type="search" list="countryList" autocomplete="off" placeholder="Netherlands, Japan, Brazil…">
+        <datalist id="countryList"></datalist>
+      </div>
+    </div>
+    <div class="ranks">
+      <div class="rank-col">
+        <h2><span class="rk-dot rk-bright" aria-hidden="true"></span><span data-i18n="brightest">Brightest coverage</span></h2>
+        <ol id="topList" class="rank-list"></ol>
+      </div>
+      <div class="rank-col">
+        <h2><span class="rk-dot rk-dark" aria-hidden="true"></span><span data-i18n="darkest">Darkest coverage</span></h2>
+        <ol id="bottomList" class="rank-list"></ol>
+      </div>
+    </div>
+    <p class="rank-note" data-i18n="rank_note">Among countries with at least 500 article mentions that day.</p>
+    <div class="share-row">
+      <button type="button" class="share" id="shareBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="share">Share today’s mood</span></button>
+      <a class="download" id="ogLink" href="og/latest.png" download data-i18n="download">Download the map image</a>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="how-inner" id="howText"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="footText"></p>
+  <p class="foot-meta"><span data-i18n="updated">Data updated</span> <span id="updated"></span> · <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">GitHub</a></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
