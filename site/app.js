@@ -239,6 +239,7 @@
     // keep dots a constant on-screen size
     const r = 2.4 / Math.sqrt(vp.k);
     for (const c of $("#dots").children) c.setAttribute("r", r);
+    $("#dots").style.opacity = vp.k > 3.5 ? 0 : 1;
   }
   function clampVP() {
     const g = S.geo;
@@ -274,17 +275,15 @@
     return [(evt.clientX - r.left - ox) / s, (evt.clientY - r.top - oy) / s];
   }
   function zoomToCountry(id) {
-    const els = S.els.get(id);
-    if (!els) return;
-    const bb = els[0].getBBox();
+    const c = S.byId.get(id);
+    if (!c) return;
     const g = S.geo;
-    const size = Math.max(bb.width / g.w, bb.height / g.h);
-    if (size > 0.22) { animateVP({ k: 1, x: 0, y: 0 }); return; }
-    const k = Math.min(8, Math.max(1.6, 0.28 / Math.max(size, 0.004)));
-    const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+    // aim for the country's main landmass to fill ~3% of the map; big countries stay at full view
+    const k = Math.min(5, Math.sqrt((0.06 * g.w * g.h) / Math.max(c.a, 0.5)));
+    if (k < 1.6) { animateVP({ k: 1, x: 0, y: 0 }); return; }
     const r = $("#mapSvg").getBoundingClientRect();
     const panelW = innerWidth >= 1100 && S.sel ? (380 / r.width) * g.w : 0;
-    animateVP({ k, x: (g.w - panelW) / 2 - cx * k, y: g.h / 2 - cy * k });
+    animateVP({ k, x: (g.w - panelW) / 2 - c.c[0] * k, y: g.h / 2 - c.c[1] * k });
   }
 
   function setupInteractions() {

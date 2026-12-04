@@ -71,10 +71,9 @@
           <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="5" height="5" fill="var(--nodata)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--nodata-line)" stroke-width="1.4"/>
           </pattern>
-          <radialGradient id="glow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1b2431"/><stop offset="1" stop-color="#0f141b"/></radialGradient>
-        </defs>
+                  </defs>
         <g id="viewport">
-          <path id="sphere" fill="url(#glow)"/>
+          <path id="sphere" fill="#121821"/>
           <path id="grat" class="grat"/>
           <g id="countries"></g>
           <g id="dots"></g>
@@ -82,9 +81,9 @@
         </g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom">
-        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
-        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
-        <button type="button" id="zoomReset" aria-label="Reset view" hidden>⤺</button>
+        <button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button type="button" id="zoomReset" aria-label="Reset view" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M3 3l3 3M13.5 10v3.5H10M13 13l-3-3M10 2.5h3.5V6M13 3l-3 3M6 13.5H2.5V10M3 13l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="tip" id="tip" role="tooltip" hidden></div>
       <div class="loading" id="loading"><span></span><span data-i18n="loading">Reading the news…</span></div>
@@ -115,7 +114,7 @@
   </section>
 
   <aside class="panel" id="panel" hidden aria-labelledby="pName">
-    <button type="button" class="panel-close" id="panelClose" aria-label="Close">×</button>
+    <button type="button" class="panel-close" id="panelClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <p class="panel-kicker" data-i18n="coverage_of">News coverage of</p>
     <h2 id="pName"></h2>
     <div class="panel-score">
