@@ -5,6 +5,11 @@ desktop.ini
 
 # Dependencies
 node_modules/
+.venv/
+__pycache__/
+
+# Local scratch (raw GDELT downloads etc.)
+raw/
 
 # Environment
 .env

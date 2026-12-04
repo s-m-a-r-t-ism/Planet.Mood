@@ -1,0 +1,938 @@
+{
+ "AA": {
+  "iso": "AW",
+  "name": "Aruba"
+ },
+ "AC": {
+  "iso": "AG",
+  "name": "Antigua and Barbuda"
+ },
+ "AE": {
+  "iso": "AE",
+  "name": "United Arab Emirates"
+ },
+ "AF": {
+  "iso": "AF",
+  "name": "Afghanistan"
+ },
+ "AG": {
+  "iso": "DZ",
+  "name": "Algeria"
+ },
+ "AJ": {
+  "iso": "AZ",
+  "name": "Azerbaijan"
+ },
+ "AL": {
+  "iso": "AL",
+  "name": "Albania"
+ },
+ "AM": {
+  "iso": "AM",
+  "name": "Armenia"
+ },
+ "AN": {
+  "iso": "AD",
+  "name": "Andorra"
+ },
+ "AO": {
+  "iso": "AO",
+  "name": "Angola"
+ },
+ "AQ": {
+  "iso": "AS",
+  "name": "American Samoa"
+ },
+ "AR": {
+  "iso": "AR",
+  "name": "Argentina"
+ },
+ "AS": {
+  "iso": "AU",
+  "name": "Australia"
+ },
+ "AU": {
+  "iso": "AT",
+  "name": "Austria"
+ },
+ "AV": {
+  "iso": "AI",
+  "name": "Anguilla"
+ },
+ "BA": {
+  "iso": "BH",
+  "name": "Bahrain"
+ },
+ "BB": {
+  "iso": "BB",
+  "name": "Barbados"
+ },
+ "BC": {
+  "iso": "BW",
+  "name": "Botswana"
+ },
+ "BD": {
+  "iso": "BM",
+  "name": "Bermuda"
+ },
+ "BE": {
+  "iso": "BE",
+  "name": "Belgium"
+ },
+ "BF": {
+  "iso": "BS",
+  "name": "Bahamas"
+ },
+ "BG": {
+  "iso": "BD",
+  "name": "Bangladesh"
+ },
+ "BH": {
+  "iso": "BZ",
+  "name": "Belize"
+ },
+ "BK": {
+  "iso": "BA",
+  "name": "Bosnia and Herzegovina"
+ },
+ "BL": {
+  "iso": "BO",
+  "name": "Bolivia"
+ },
+ "BM": {
+  "iso": "MM",
+  "name": "Myanmar"
+ },
+ "BN": {
+  "iso": "BJ",
+  "name": "Benin"
+ },
+ "BO": {
+  "iso": "BY",
+  "name": "Belarus"
+ },
+ "BP": {
+  "iso": "SB",
+  "name": "Solomon Islands"
+ },
+ "BR": {
+  "iso": "BR",
+  "name": "Brazil"
+ },
+ "BT": {
+  "iso": "BT",
+  "name": "Bhutan"
+ },
+ "BU": {
+  "iso": "BG",
+  "name": "Bulgaria"
+ },
+ "BX": {
+  "iso": "BN",
+  "name": "Brunei"
+ },
+ "BY": {
+  "iso": "BI",
+  "name": "Burundi"
+ },
+ "CA": {
+  "iso": "CA",
+  "name": "Canada"
+ },
+ "CB": {
+  "iso": "KH",
+  "name": "Cambodia"
+ },
+ "CD": {
+  "iso": "TD",
+  "name": "Chad"
+ },
+ "CE": {
+  "iso": "LK",
+  "name": "Sri Lanka"
+ },
+ "CF": {
+  "iso": "CG",
+  "name": "Congo"
+ },
+ "CG": {
+  "iso": "CD",
+  "name": "DR Congo"
+ },
+ "CH": {
+  "iso": "CN",
+  "name": "China"
+ },
+ "CI": {
+  "iso": "CL",
+  "name": "Chile"
+ },
+ "CJ": {
+  "iso": "KY",
+  "name": "Cayman Islands"
+ },
+ "CM": {
+  "iso": "CM",
+  "name": "Cameroon"
+ },
+ "CN": {
+  "iso": "KM",
+  "name": "Comoros"
+ },
+ "CO": {
+  "iso": "CO",
+  "name": "Colombia"
+ },
+ "CQ": {
+  "iso": "MP",
+  "name": "Northern Mariana Islands"
+ },
+ "CS": {
+  "iso": "CR",
+  "name": "Costa Rica"
+ },
+ "CT": {
+  "iso": "CF",
+  "name": "Central African Republic"
+ },
+ "CU": {
+  "iso": "CU",
+  "name": "Cuba"
+ },
+ "CV": {
+  "iso": "CV",
+  "name": "Cape Verde"
+ },
+ "CW": {
+  "iso": "CK",
+  "name": "Cook Islands"
+ },
+ "CY": {
+  "iso": "CY",
+  "name": "Cyprus"
+ },
+ "DA": {
+  "iso": "DK",
+  "name": "Denmark"
+ },
+ "DJ": {
+  "iso": "DJ",
+  "name": "Djibouti"
+ },
+ "DO": {
+  "iso": "DM",
+  "name": "Dominica"
+ },
+ "DR": {
+  "iso": "DO",
+  "name": "Dominican Republic"
+ },
+ "EC": {
+  "iso": "EC",
+  "name": "Ecuador"
+ },
+ "EG": {
+  "iso": "EG",
+  "name": "Egypt"
+ },
+ "EI": {
+  "iso": "IE",
+  "name": "Ireland"
+ },
+ "EK": {
+  "iso": "GQ",
+  "name": "Equatorial Guinea"
+ },
+ "EN": {
+  "iso": "EE",
+  "name": "Estonia"
+ },
+ "ER": {
+  "iso": "ER",
+  "name": "Eritrea"
+ },
+ "ES": {
+  "iso": "SV",
+  "name": "El Salvador"
+ },
+ "ET": {
+  "iso": "ET",
+  "name": "Ethiopia"
+ },
+ "EZ": {
+  "iso": "CZ",
+  "name": "Czechia"
+ },
+ "FI": {
+  "iso": "FI",
+  "name": "Finland"
+ },
+ "FJ": {
+  "iso": "FJ",
+  "name": "Fiji"
+ },
+ "FK": {
+  "iso": "FK",
+  "name": "Falkland Islands"
+ },
+ "FM": {
+  "iso": "FM",
+  "name": "Micronesia"
+ },
+ "FO": {
+  "iso": "FO",
+  "name": "Faroe Islands"
+ },
+ "FP": {
+  "iso": "PF",
+  "name": "French Polynesia"
+ },
+ "FR": {
+  "iso": "FR",
+  "name": "France"
+ },
+ "FS": {
+  "iso": "TF",
+  "name": "French Southern Territories"
+ },
+ "GA": {
+  "iso": "GM",
+  "name": "Gambia"
+ },
+ "GB": {
+  "iso": "GA",
+  "name": "Gabon"
+ },
+ "GG": {
+  "iso": "GE",
+  "name": "Georgia"
+ },
+ "GH": {
+  "iso": "GH",
+  "name": "Ghana"
+ },
+ "GJ": {
+  "iso": "GD",
+  "name": "Grenada"
+ },
+ "GK": {
+  "iso": "GG",
+  "name": "Guernsey"
+ },
+ "GL": {
+  "iso": "GL",
+  "name": "Greenland"
+ },
+ "GM": {
+  "iso": "DE",
+  "name": "Germany"
+ },
+ "GQ": {
+  "iso": "GU",
+  "name": "Guam"
+ },
+ "GR": {
+  "iso": "GR",
+  "name": "Greece"
+ },
+ "GT": {
+  "iso": "GT",
+  "name": "Guatemala"
+ },
+ "GV": {
+  "iso": "GN",
+  "name": "Guinea"
+ },
+ "GY": {
+  "iso": "GY",
+  "name": "Guyana"
+ },
+ "HA": {
+  "iso": "HT",
+  "name": "Haiti"
+ },
+ "HK": {
+  "iso": "HK",
+  "name": "Hong Kong"
+ },
+ "HM": {
+  "iso": "HM",
+  "name": "Heard Island and McDonald Islands"
+ },
+ "HO": {
+  "iso": "HN",
+  "name": "Honduras"
+ },
+ "HR": {
+  "iso": "HR",
+  "name": "Croatia"
+ },
+ "HU": {
+  "iso": "HU",
+  "name": "Hungary"
+ },
+ "IC": {
+  "iso": "IS",
+  "name": "Iceland"
+ },
+ "ID": {
+  "iso": "ID",
+  "name": "Indonesia"
+ },
+ "IM": {
+  "iso": "IM",
+  "name": "Isle of Man"
+ },
+ "IN": {
+  "iso": "IN",
+  "name": "India"
+ },
+ "IO": {
+  "iso": "IO",
+  "name": "British Indian Ocean Territory"
+ },
+ "IR": {
+  "iso": "IR",
+  "name": "Iran"
+ },
+ "IS": {
+  "iso": "IL",
+  "name": "Israel"
+ },
+ "IT": {
+  "iso": "IT",
+  "name": "Italy"
+ },
+ "IV": {
+  "iso": "CI",
+  "name": "Côte d’Ivoire"
+ },
+ "IZ": {
+  "iso": "IQ",
+  "name": "Iraq"
+ },
+ "JA": {
+  "iso": "JP",
+  "name": "Japan"
+ },
+ "JE": {
+  "iso": "JE",
+  "name": "Jersey"
+ },
+ "JM": {
+  "iso": "JM",
+  "name": "Jamaica"
+ },
+ "JO": {
+  "iso": "JO",
+  "name": "Jordan"
+ },
+ "KE": {
+  "iso": "KE",
+  "name": "Kenya"
+ },
+ "KG": {
+  "iso": "KG",
+  "name": "Kyrgyzstan"
+ },
+ "KN": {
+  "iso": "KP",
+  "name": "North Korea"
+ },
+ "KR": {
+  "iso": "KI",
+  "name": "Kiribati"
+ },
+ "KS": {
+  "iso": "KR",
+  "name": "South Korea"
+ },
+ "KU": {
+  "iso": "KW",
+  "name": "Kuwait"
+ },
+ "KV": {
+  "iso": "XK",
+  "name": "Kosovo"
+ },
+ "KZ": {
+  "iso": "KZ",
+  "name": "Kazakhstan"
+ },
+ "LA": {
+  "iso": "LA",
+  "name": "Laos"
+ },
+ "LE": {
+  "iso": "LB",
+  "name": "Lebanon"
+ },
+ "LG": {
+  "iso": "LV",
+  "name": "Latvia"
+ },
+ "LH": {
+  "iso": "LT",
+  "name": "Lithuania"
+ },
+ "LI": {
+  "iso": "LR",
+  "name": "Liberia"
+ },
+ "LO": {
+  "iso": "SK",
+  "name": "Slovakia"
+ },
+ "LS": {
+  "iso": "LI",
+  "name": "Liechtenstein"
+ },
+ "LT": {
+  "iso": "LS",
+  "name": "Lesotho"
+ },
+ "LU": {
+  "iso": "LU",
+  "name": "Luxembourg"
+ },
+ "LY": {
+  "iso": "LY",
+  "name": "Libya"
+ },
+ "MA": {
+  "iso": "MG",
+  "name": "Madagascar"
+ },
+ "MC": {
+  "iso": "MO",
+  "name": "Macau"
+ },
+ "MD": {
+  "iso": "MD",
+  "name": "Moldova"
+ },
+ "MG": {
+  "iso": "MN",
+  "name": "Mongolia"
+ },
+ "MH": {
+  "iso": "MS",
+  "name": "Montserrat"
+ },
+ "MI": {
+  "iso": "MW",
+  "name": "Malawi"
+ },
+ "MJ": {
+  "iso": "ME",
+  "name": "Montenegro"
+ },
+ "MK": {
+  "iso": "MK",
+  "name": "North Macedonia"
+ },
+ "ML": {
+  "iso": "ML",
+  "name": "Mali"
+ },
+ "MN": {
+  "iso": "MC",
+  "name": "Monaco"
+ },
+ "MO": {
+  "iso": "MA",
+  "name": "Morocco"
+ },
+ "MP": {
+  "iso": "MU",
+  "name": "Mauritius"
+ },
+ "MR": {
+  "iso": "MR",
+  "name": "Mauritania"
+ },
+ "MT": {
+  "iso": "MT",
+  "name": "Malta"
+ },
+ "MU": {
+  "iso": "OM",
+  "name": "Oman"
+ },
+ "MV": {
+  "iso": "MV",
+  "name": "Maldives"
+ },
+ "MX": {
+  "iso": "MX",
+  "name": "Mexico"
+ },
+ "MY": {
+  "iso": "MY",
+  "name": "Malaysia"
+ },
+ "MZ": {
+  "iso": "MZ",
+  "name": "Mozambique"
+ },
+ "NC": {
+  "iso": "NC",
+  "name": "New Caledonia"
+ },
+ "NE": {
+  "iso": "NU",
+  "name": "Niue"
+ },
+ "NF": {
+  "iso": "NF",
+  "name": "Norfolk Island"
+ },
+ "NG": {
+  "iso": "NE",
+  "name": "Niger"
+ },
+ "NH": {
+  "iso": "VU",
+  "name": "Vanuatu"
+ },
+ "NI": {
+  "iso": "NG",
+  "name": "Nigeria"
+ },
+ "NL": {
+  "iso": "NL",
+  "name": "Netherlands"
+ },
+ "NN": {
+  "iso": "SX",
+  "name": "Sint Maarten (Dutch part)"
+ },
+ "NO": {
+  "iso": "NO",
+  "name": "Norway"
+ },
+ "NP": {
+  "iso": "NP",
+  "name": "Nepal"
+ },
+ "NR": {
+  "iso": "NR",
+  "name": "Nauru"
+ },
+ "NS": {
+  "iso": "SR",
+  "name": "Suriname"
+ },
+ "NU": {
+  "iso": "NI",
+  "name": "Nicaragua"
+ },
+ "NZ": {
+  "iso": "NZ",
+  "name": "New Zealand"
+ },
+ "OD": {
+  "iso": "SS",
+  "name": "South Sudan"
+ },
+ "PA": {
+  "iso": "PY",
+  "name": "Paraguay"
+ },
+ "PC": {
+  "iso": "PN",
+  "name": "Pitcairn"
+ },
+ "PE": {
+  "iso": "PE",
+  "name": "Peru"
+ },
+ "PK": {
+  "iso": "PK",
+  "name": "Pakistan"
+ },
+ "PL": {
+  "iso": "PL",
+  "name": "Poland"
+ },
+ "PM": {
+  "iso": "PA",
+  "name": "Panama"
+ },
+ "PO": {
+  "iso": "PT",
+  "name": "Portugal"
+ },
+ "PP": {
+  "iso": "PG",
+  "name": "Papua New Guinea"
+ },
+ "PS": {
+  "iso": "PW",
+  "name": "Palau"
+ },
+ "PU": {
+  "iso": "GW",
+  "name": "Guinea-Bissau"
+ },
+ "QA": {
+  "iso": "QA",
+  "name": "Qatar"
+ },
+ "RI": {
+  "iso": "RS",
+  "name": "Serbia"
+ },
+ "RM": {
+  "iso": "MH",
+  "name": "Marshall Islands"
+ },
+ "RN": {
+  "iso": "MF",
+  "name": "Saint Martin (French part)"
+ },
+ "RO": {
+  "iso": "RO",
+  "name": "Romania"
+ },
+ "RP": {
+  "iso": "PH",
+  "name": "Philippines"
+ },
+ "RQ": {
+  "iso": "PR",
+  "name": "Puerto Rico"
+ },
+ "RS": {
+  "iso": "RU",
+  "name": "Russia"
+ },
+ "RW": {
+  "iso": "RW",
+  "name": "Rwanda"
+ },
+ "SA": {
+  "iso": "SA",
+  "name": "Saudi Arabia"
+ },
+ "SB": {
+  "iso": "PM",
+  "name": "Saint Pierre and Miquelon"
+ },
+ "SC": {
+  "iso": "KN",
+  "name": "Saint Kitts and Nevis"
+ },
+ "SE": {
+  "iso": "SC",
+  "name": "Seychelles"
+ },
+ "SF": {
+  "iso": "ZA",
+  "name": "South Africa"
+ },
+ "SG": {
+  "iso": "SN",
+  "name": "Senegal"
+ },
+ "SH": {
+  "iso": "SH",
+  "name": "Saint Helena, Ascension and Tristan da Cunha"
+ },
+ "SI": {
+  "iso": "SI",
+  "name": "Slovenia"
+ },
+ "SL": {
+  "iso": "SL",
+  "name": "Sierra Leone"
+ },
+ "SM": {
+  "iso": "SM",
+  "name": "San Marino"
+ },
+ "SN": {
+  "iso": "SG",
+  "name": "Singapore"
+ },
+ "SO": {
+  "iso": "SO",
+  "name": "Somalia"
+ },
+ "SP": {
+  "iso": "ES",
+  "name": "Spain"
+ },
+ "ST": {
+  "iso": "LC",
+  "name": "Saint Lucia"
+ },
+ "SU": {
+  "iso": "SD",
+  "name": "Sudan"
+ },
+ "SW": {
+  "iso": "SE",
+  "name": "Sweden"
+ },
+ "SX": {
+  "iso": "GS",
+  "name": "South Georgia and the South Sandwich Islands"
+ },
+ "SY": {
+  "iso": "SY",
+  "name": "Syria"
+ },
+ "SZ": {
+  "iso": "CH",
+  "name": "Switzerland"
+ },
+ "TB": {
+  "iso": "BL",
+  "name": "Saint Barthélemy"
+ },
+ "TD": {
+  "iso": "TT",
+  "name": "Trinidad and Tobago"
+ },
+ "TH": {
+  "iso": "TH",
+  "name": "Thailand"
+ },
+ "TI": {
+  "iso": "TJ",
+  "name": "Tajikistan"
+ },
+ "TK": {
+  "iso": "TC",
+  "name": "Turks and Caicos Islands"
+ },
+ "TN": {
+  "iso": "TO",
+  "name": "Tonga"
+ },
+ "TO": {
+  "iso": "TG",
+  "name": "Togo"
+ },
+ "TP": {
+  "iso": "ST",
+  "name": "Sao Tome and Principe"
+ },
+ "TS": {
+  "iso": "TN",
+  "name": "Tunisia"
+ },
+ "TT": {
+  "iso": "TL",
+  "name": "Timor-Leste"
+ },
+ "TU": {
+  "iso": "TR",
+  "name": "Turkey"
+ },
+ "TW": {
+  "iso": "TW",
+  "name": "Taiwan"
+ },
+ "TX": {
+  "iso": "TM",
+  "name": "Turkmenistan"
+ },
+ "TZ": {
+  "iso": "TZ",
+  "name": "Tanzania"
+ },
+ "UC": {
+  "iso": "CW",
+  "name": "Curaçao"
+ },
+ "UG": {
+  "iso": "UG",
+  "name": "Uganda"
+ },
+ "UK": {
+  "iso": "GB",
+  "name": "United Kingdom"
+ },
+ "UP": {
+  "iso": "UA",
+  "name": "Ukraine"
+ },
+ "US": {
+  "iso": "US",
+  "name": "United States"
+ },
+ "UV": {
+  "iso": "BF",
+  "name": "Burkina Faso"
+ },
+ "UY": {
+  "iso": "UY",
+  "name": "Uruguay"
+ },
+ "UZ": {
+  "iso": "UZ",
+  "name": "Uzbekistan"
+ },
+ "VC": {
+  "iso": "VC",
+  "name": "Saint Vincent and the Grenadines"
+ },
+ "VE": {
+  "iso": "VE",
+  "name": "Venezuela"
+ },
+ "VI": {
+  "iso": "VG",
+  "name": "Virgin Islands, British"
+ },
+ "VM": {
+  "iso": "VN",
+  "name": "Vietnam"
+ },
+ "VQ": {
+  "iso": "VI",
+  "name": "Virgin Islands, U.S."
+ },
+ "VT": {
+  "iso": "VA",
+  "name": "Vatican City"
+ },
+ "WA": {
+  "iso": "NA",
+  "name": "Namibia"
+ },
+ "WE": {
+  "iso": "PS",
+  "name": "Palestine"
+ },
+ "WF": {
+  "iso": "WF",
+  "name": "Wallis and Futuna"
+ },
+ "WI": {
+  "iso": "EH",
+  "name": "Western Sahara"
+ },
+ "WS": {
+  "iso": "WS",
+  "name": "Samoa"
+ },
+ "WZ": {
+  "iso": "SZ",
+  "name": "Eswatini"
+ },
+ "YM": {
+  "iso": "YE",
+  "name": "Yemen"
+ },
+ "ZA": {
+  "iso": "ZM",
+  "name": "Zambia"
+ },
+ "ZI": {
+  "iso": "ZW",
+  "name": "Zimbabwe"
+ }
+}
