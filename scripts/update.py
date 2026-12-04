@@ -238,9 +238,14 @@ def main():
 
     # prune per-day files outside the window
     keep = set(wanted)
+    pruned = 0
     for f in DAYS.glob("*.json"):
         if f.stem not in keep:
             f.unlink()
+            pruned += 1
+    if new == 0 and pruned == 0 and (DATA / "latest.json").exists() and (DATA / "history.json").exists():
+        log("nothing new; data left as is")
+        return 0
 
     hist = rebuild_history(wanted)
     if not hist["dates"]:

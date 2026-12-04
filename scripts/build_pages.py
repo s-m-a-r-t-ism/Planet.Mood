@@ -18,6 +18,7 @@ DATA = SITE / "data"
 FONTS = ROOT / "scripts" / "fonts"
 URL = "https://s-m-a-r-t-ism.github.io/Planet.Mood/"
 MIN_N = 40
+THE = set("NL US GB PH BS GM CZ CD CF DO AE MV MH SB KY FK FO VA CK TC VG VI KM SC".split())
 SPAN = 2.5
 
 # ---- colour ramp: identical to app.js (OKLab between stops) ----
@@ -253,13 +254,15 @@ def main():
         n = h["n"][last]
         t = h["t"][last]
         nm = names[iso]
+        if iso in THE:
+            nm = "the " + nm
         if t is not None and n >= MIN_N:
             rel = t - hist["global"]["t"][last]
             desc = (f"News about {nm} today has a tone of {t:+.2f}, "
                     f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world. See the stories behind it.")
         else:
             desc = f"How the world's news talks about {nm}, day by day."
-        stub(SITE / "c" / iso.lower() / "index.html", f"{nm} in the news · The Planet's Mood", desc,
+        stub(SITE / "c" / iso.lower() / "index.html", f"{names[iso]} in the news · The Planet's Mood", desc,
              f"{URL}c/{iso.lower()}/", f"{URL}og/latest.png", {"country": iso.lower()})
 
     # sitemap
