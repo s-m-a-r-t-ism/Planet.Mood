@@ -388,7 +388,7 @@ def main():
         t = tone_at(hist, iso, last)
         if t is not None:
             rel = t - hist["global"]["t"][last]
-            desc = (f"News about {the} has a tone of {fmt_tone(t)} today, "
+            desc = (f"News about {the} had a tone of {fmt_tone(t)} on {short_date(hist['dates'][last])}, "
                     f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world. See the stories behind it.")
         else:
             desc = f"How the world's news talks about {the}, day by day."

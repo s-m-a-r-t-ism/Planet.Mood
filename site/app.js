@@ -27,6 +27,8 @@
   const fmtN = v => v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e4 ? Math.round(v / 1e3) + "k" : nf0.format(v);
   const dateObj = s => new Date(s + "T12:00:00Z");
   const fmtDate = (s, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }).format(dateObj(s));
+  // "today" only while the newest day is at most yesterday (GDELT's normal lag), so a late update never lies
+  const isFresh = i => i === S.hist.dates.length - 1 && S.hist.dates[i] >= new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const name = iso => (S.byId.get(iso) || { n: iso }).n;
   const theName = iso => (THE.has(iso) ? "the " : "") + name(iso);
 
@@ -267,7 +269,7 @@
     const word = MOODS[moodIndex((gt - mean) / sd)];
     const isLatest = i === S.hist.dates.length - 1;
     $("#dateLong").textContent = fmtDate(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    $("#hl-pre").textContent = isLatest ? "Today the planet feels" : "That day the planet felt";
+    $("#hl-pre").textContent = isFresh(i) ? "Today the planet feels" : isLatest ? `On ${fmtDate(d, { weekday: "long" })} the planet felt` : "That day the planet felt";
     const w = $("#moodWord");
     if (word !== lastWord) {
       w.textContent = word;
@@ -281,7 +283,7 @@
     $("#globalCompare").textContent = diff === 0 ? `Right on its ${S.hist.dates.length}-day norm`
       : `${fmtAbs(diff)} ${diff > 0 ? "brighter" : "darker"} than its ${S.hist.dates.length}-day norm`;
     spark($("#globalSpark"), S.hist.global.t, i, mean, 200, 44);
-    document.title = `${isLatest ? "Today the planet feels" : fmtDate(d, { day: "numeric", month: "short" }) + ": the planet felt"} ${word} · The Planet’s Mood`;
+    document.title = `${isFresh(i) ? "Today the planet feels" : fmtDate(d, { day: "numeric", month: "short" }) + ": the planet felt"} ${word} · The Planet’s Mood`;
   }
 
   function spark(svg, vals, idx, base, W, H) {
@@ -360,7 +362,7 @@
       </article>`;
     };
     $("#dsCards").innerHTML = card(g.b, "bright") + card(g.d, "dark");
-    $("#dsDate").textContent = S.idx === S.hist.dates.length - 1 ? "today" : "on " + fmtDate(date, { day: "numeric", month: "long" });
+    $("#dsDate").textContent = isFresh(S.idx) ? "today" : fmtDate(date, { day: "numeric", month: "long" });
   }
 
   // ---------------- panel ----------------
@@ -439,11 +441,10 @@
   }
   async function share(withCountry) {
     const url = shareURL(withCountry);
-    const isLatest = S.idx === S.hist.dates.length - 1;
     const v = S.sel ? tone(S.sel) : null;
     const text = withCountry && S.sel
-      ? `How the world’s news talks about ${theName(S.sel)}${isLatest ? " today" : ""}: ${v == null ? "too little coverage" : "tone " + fmtTone(v)}.`
-      : `${isLatest ? "Today the planet feels" : "On " + fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "long" }) + " the planet felt"} ${$("#moodWord").textContent}. The tone of the world’s news, country by country:`;
+      ? `How the world’s news talks about ${theName(S.sel)}${isFresh(S.idx) ? " today" : ""}: ${v == null ? "too little coverage" : "tone " + fmtTone(v)}.`
+      : `${isFresh(S.idx) ? "Today the planet feels" : "On " + fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "long" }) + " the planet felt"} ${$("#moodWord").textContent}. The tone of the world’s news, country by country:`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: "The Planet’s Mood", text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
