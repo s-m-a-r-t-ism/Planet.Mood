@@ -444,11 +444,18 @@
     if (withCountry && S.sel) return `${SHARE_BASE}c/${S.sel.toLowerCase()}/` + (isLatest ? "" : `?date=${d}`);
     return isLatest ? SHARE_BASE : `${SHARE_BASE}d/${d}/`;
   }
+  // " The darkest of 109 countries." for the top and bottom ten only
+  function rankLine(iso) {
+    const rk = ranked(), k = rk.findIndex(x => x[0] === iso) + 1, j = rk.length - k + 1;
+    if (!k || rk.length < 20 || (k > 10 && j > 10)) return "";
+    const m = Math.min(k, j);
+    return ` ${m === 1 ? "The" : "#" + m} ${k <= 10 ? "brightest" : "darkest"} of ${rk.length} countries.`;
+  }
   async function share(withCountry) {
     const url = shareURL(withCountry);
     const v = S.sel ? tone(S.sel) : null;
     const text = withCountry && S.sel
-      ? `How the world’s news talks about ${theName(S.sel)}${isFresh(S.idx) ? " today" : ""}: ${v == null ? "too little coverage" : "tone " + fmtTone(v)}.`
+      ? `How the world’s news talks about ${theName(S.sel)}${isFresh(S.idx) ? " today" : ""}: ${v == null ? "too little coverage" : "tone " + fmtTone(v)}.${rankLine(S.sel)}`
       : `${isFresh(S.idx) ? "Today the planet feels" : "On " + fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "long" }) + " the planet felt"} ${$("#moodWord").textContent}. The tone of the world’s news, country by country:`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: "The Planet’s Mood", text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
