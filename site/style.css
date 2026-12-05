@@ -59,6 +59,7 @@ button { font: inherit; color: inherit; }
   .top-actions { gap: 16px; }
   .link-how:first-child { display: none; }
   .mark { font-size: 1.18rem; }
+  .kick-tail { display: none; }
   .zoom { left: 6px; bottom: 6px; gap: 4px; }
   .zoom button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font-size: 1rem; }
 }
@@ -253,7 +254,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 
 /* ---------- explore ---------- */
 .explore { padding: clamp(40px, 6vw, 72px) var(--gutter) 0; }
-.find { margin-top: 40px; }
+.tools { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; gap: 24px; }
+@media (min-width: 760px) { .tools { grid-template-columns: minmax(0, 420px) auto; justify-content: space-between; align-items: end; } }
+.tools .share-row { margin: 0; }
 .find label { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
 .find input {
   width: 100%; max-width: 420px; font: inherit; color: var(--ink);

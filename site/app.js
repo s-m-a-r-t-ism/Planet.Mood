@@ -423,7 +423,12 @@
     if (!dc || (!(dc.h && dc.h.length) && !dc.b)) return `<p class="st-note">No stories available for this day.</p>`;
     let h = `<div class="stories">`;
     if (dc.h && dc.h.length) h += `<h3>Most covered</h3><ul>${dc.h.map(storyLi).join("")}</ul>`;
-    if (dc.b && dc.d && dc.b[1] !== dc.d[1]) h += `<h3>Brightest</h3><ul>${storyLi(dc.b)}</ul><h3>Darkest</h3><ul>${storyLi(dc.d)}</ul>`;
+    // brightest and darkest, unless that story is already listed above
+    const seen = new Set((dc.h || []).map(x => x[1]));
+    if (dc.b && dc.d && dc.b[1] !== dc.d[1]) {
+      if (!seen.has(dc.b[1])) h += `<h3>Brightest</h3><ul>${storyLi(dc.b)}</ul>`;
+      if (!seen.has(dc.d[1])) h += `<h3>Darkest</h3><ul>${storyLi(dc.d)}</ul>`;
+    }
     return h + `<p class="st-note">Headlines are rebuilt from each article’s web address and link to the original publisher.</p></div>`;
   }
 

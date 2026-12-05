@@ -46,7 +46,7 @@
 
 <main>
   <section class="hero" aria-live="polite">
-    <p class="kicker"><span id="dateLong">&nbsp;</span> <span class="dot" aria-hidden="true">·</span> the tone of the world’s news</p>
+    <p class="kicker"><span id="dateLong">&nbsp;</span> <span class="kick-tail"><span class="dot" aria-hidden="true">·</span> the tone of the world’s news</span></p>
     <p class="stale" id="stale" hidden></p>
     <h1 class="headline"><span id="hl-pre">Today the planet feels</span> <em id="moodWord" class="mood-word">…</em>.</h1>
     <div class="hero-meta">
@@ -161,6 +161,7 @@
     </div>
     <p class="rank-note">Brightest and darkest among countries with at least 500 article mentions that day. Shifts compare the last 7 days with the 7 before. Tap a country to see why.</p>
 
+    <div class="tools">
     <div class="find">
       <label for="search">Find a country</label>
       <input id="search" type="search" list="countryList" autocomplete="off" placeholder="Netherlands, Japan, Brazil…">
@@ -170,6 +171,7 @@
     <div class="share-row">
       <button type="button" class="share" id="shareBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share the planet’s mood</span></button>
       <a class="download" id="ogLink" href="og/latest.png" download="planets-mood.png">Download the map image</a>
+    </div>
     </div>
   </section>
 

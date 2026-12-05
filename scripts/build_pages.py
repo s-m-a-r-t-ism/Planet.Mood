@@ -200,8 +200,16 @@ def render_world(geo, shapes, hist, idx, names, out):
     dr.text((W - 64 * SS, y0 + 10 * SS), f"{long_date(hist['dates'][idx])}  ·  the tone of the world’s news",
             font=small, fill=MUTED, anchor="ra")
     latest = idx == len(hist["dates"]) - 1
-    pre = "Today the planet feels " if latest else "That day the planet felt "
-    y1 = 100 * SS
+    d = dt.date.fromisoformat(hist["dates"][idx])
+    fresh = latest and d >= dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
+    pre = ("Today the planet feels " if fresh else
+           f"On {d.strftime('%A')} the planet felt " if latest else "That day the planet felt ")
+    size = 78
+    while size > 48 and dr.textlength(pre + word + ".", font=font("InstrumentSerif-Regular.ttf", size * SS)) > W - 128 * SS:
+        size -= 2
+    serif = font("InstrumentSerif-Regular.ttf", size * SS)
+    italic = font("InstrumentSerif-Italic.ttf", size * SS)
+    y1 = 100 * SS + (78 - size) * SS // 2
     dr.text((x0, y1), pre, font=serif, fill=INK)
     wp = dr.textlength(pre, font=serif)
     dr.text((x0 + wp, y1), word, font=italic, fill=mood_col)
@@ -267,7 +275,7 @@ def render_country(geo, shapes, hist, iso, names, out):
     x0 = 64 * SS
     dr.text((x0, 46 * SS), "The Planet’s Mood", font=font("InstrumentSerif-Regular.ttf", 30 * SS), fill=INK)
     dr.text((x0, 120 * SS), "How the world’s news talks about", font=font("InstrumentSans.ttf", 24 * SS), fill=MUTED)
-    nm = names[iso]
+    nm = ("the " + names[iso]) if iso in THE else names[iso]
     f = fit_text(dr, nm, "InstrumentSerif-Regular.ttf", 92, 480 * SS)
     dr.text((x0, 150 * SS), nm, font=f, fill=INK)
     big = font("InstrumentSans.ttf", 64 * SS)
@@ -280,14 +288,23 @@ def render_country(geo, shapes, hist, iso, names, out):
         dr.text((x0 + 72 * SS, y + 78 * SS),
                 f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world, {short_date(hist['dates'][idx])}",
                 font=small, fill=INK2)
+        rk = [c for c, _ in ranked(hist, idx, names)]
+        if iso in rk and len(rk) >= 20:
+            k = rk.index(iso) + 1
+            j = len(rk) - k + 1
+            pos = ("The brightest" if k == 1 else f"#{k} brightest" if k <= 10 else
+                   "The darkest" if j == 1 else f"#{j} darkest" if j <= 10 else None)
+            if pos:  # only the top and bottom ten: the middle of the pack says little
+                dr.text((x0 + 72 * SS, y + 110 * SS), f"{pos} of {len(rk)} countries that day",
+                        font=small, fill=MUTED)
     else:
-        dr.text((x0, y + 20 * SS), "Too little coverage today", font=small, fill=INK2)
+        dr.text((x0, y + 20 * SS), f"Too little coverage on {short_date(hist['dates'][idx])}", font=small, fill=INK2)
     # sparkline, last 60 days
     h = hist["countries"][iso]
     vals = [(v if n >= MIN_N else None) for v, n in zip(h["t"][-60:], h["n"][-60:])]
     nums = [v for v in vals if v is not None]
     if len(nums) >= 5:
-        sx, sy, sw, sh = x0, 440 * SS, 470 * SS, 70 * SS
+        sx, sy, sw, sh = x0, 452 * SS, 470 * SS, 64 * SS
         lo, hi = min(nums + [mean]), max(nums + [mean])
         if hi - lo < 0.5:
             lo, hi = (lo + hi) / 2 - 0.25, (lo + hi) / 2 + 0.25
@@ -388,8 +405,16 @@ def main():
         t = tone_at(hist, iso, last)
         if t is not None:
             rel = t - hist["global"]["t"][last]
+            rk = [c for c, _ in ranked(hist, last, names)]
+            extra = ""
+            if iso in rk and len(rk) >= 20:
+                k = rk.index(iso) + 1
+                j = len(rk) - k + 1
+                if k <= 10 or j <= 10:
+                    extra = (f" {'The' if min(k, j) == 1 else '#' + str(min(k, j))} "
+                             f"{'brightest' if k <= 10 else 'darkest'} of {len(rk)} countries that day.")
             desc = (f"News about {the} had a tone of {fmt_tone(t)} on {short_date(hist['dates'][last])}, "
-                    f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world. See the stories behind it.")
+                    f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world.{extra} See the stories behind it.")
         else:
             desc = f"How the world's news talks about {the}, day by day."
         render_country(geo, shapes, hist, iso, names, og / "c" / f"{iso.lower()}.png")
