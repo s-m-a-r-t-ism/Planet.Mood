@@ -3,58 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Planet's Mood · the daily tone of the world's news</title>
-<meta name="description" content="Every day, millions of news articles about every country on Earth, read for their tone. A living map of how the world's news feels, updated daily from GDELT.">
+<title>The Planet’s Mood · the daily tone of the world’s news</title>
+<meta name="description" content="Every day, around a million news article mentions about events in every country, read for their tone. A living map of how the world’s news feels, updated daily from GDELT.">
 <meta name="theme-color" content="#0b0e13">
-<link rel="canonical" href="https://s-m-a-r-t-ism.github.io/Planet.Mood/">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://mood.smartism.art/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="The Planet's Mood">
-<meta property="og:title" content="The Planet's Mood">
-<meta property="og:description" content="How does the world's news feel today? A daily map of the tone of news coverage for every country.">
-<meta property="og:url" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/">
-<meta property="og:image" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/og/latest.png">
+<meta property="og:site_name" content="The Planet’s Mood">
+<meta property="og:title" content="How does the world’s news feel today?">
+<meta property="og:description" content="A daily map of the tone of news coverage for every country on Earth, with the stories behind it.">
+<meta property="og:url" content="https://mood.smartism.art/">
+<meta property="og:image" content="https://mood.smartism.art/og/latest.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="World map coloured by the tone of today's news per country">
+<meta property="og:image:alt" content="World map coloured by the tone of today’s news per country">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Planet's Mood">
-<meta name="twitter:description" content="How does the world's news feel today? A daily map of the tone of news coverage for every country.">
-<meta name="twitter:image" content="https://s-m-a-r-t-ism.github.io/Planet.Mood/og/latest.png">
+<meta name="twitter:title" content="How does the world’s news feel today?">
+<meta name="twitter:description" content="A daily map of the tone of news coverage for every country on Earth, with the stories behind it.">
+<meta name="twitter:image" content="https://mood.smartism.art/og/latest.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/serif-400i.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"The Planet's Mood","description":"Daily article-weighted average tone of world news per country, derived from the GDELT Event Database.","url":"https://s-m-a-r-t-ism.github.io/Planet.Mood/","isBasedOn":"https://www.gdeltproject.org/","license":"https://www.gdeltproject.org/about.html#termsofuse"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"The Planet's Mood","description":"Daily article-weighted average tone of world news per country, derived from the GDELT Event Database.","url":"https://mood.smartism.art/","isBasedOn":"https://www.gdeltproject.org/","creator":{"@type":"Person","name":"Smartism","url":"https://github.com/s-m-a-r-t-ism"}}</script>
 </head>
 <body>
-<a class="skip" href="#explore" data-i18n="skip">Skip to country list</a>
+<a class="skip" href="#explore">Skip to the country list</a>
 
 <header class="top">
-  <a class="mark" href="./" aria-label="The Planet's Mood, home">
+  <a class="mark" href="./" aria-label="The Planet’s Mood, home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 16h26M16 2.5c-4.5 4-6.5 8.5-6.5 13.5s2 9.5 6.5 13.5M16 2.5c4.5 4 6.5 8.5 6.5 13.5s-2 9.5-6.5 13.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="16" cy="16" r="4" fill="var(--mood, currentColor)"/></svg>
     <span>The Planet’s Mood</span>
   </a>
-  <nav class="top-actions">
-    <a href="#how" class="link-how" data-i18n="how_short">How it works</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="nl" aria-pressed="false">NL</button>
-    </div>
+  <nav class="top-actions" aria-label="Page">
+    <a href="#explore" class="link-how">Rankings</a>
+    <a href="#how" class="link-how">How it works</a>
   </nav>
 </header>
 
 <main>
   <section class="hero" aria-live="polite">
-    <p class="kicker"><span id="dateLong">&nbsp;</span> <span class="dot" aria-hidden="true">·</span> <span data-i18n="kicker">the tone of the world’s news</span></p>
-    <h1 class="headline"><span id="hl-pre">Today the planet feels</span> <em id="moodWord" class="mood-word">…</em><span id="hl-post">.</span></h1>
+    <p class="kicker"><span id="dateLong">&nbsp;</span> <span class="dot" aria-hidden="true">·</span> the tone of the world’s news</p>
+    <p class="stale" id="stale" hidden></p>
+    <h1 class="headline"><span id="hl-pre">Today the planet feels</span> <em id="moodWord" class="mood-word">…</em>.</h1>
     <div class="hero-meta">
       <div class="stat">
         <span class="stat-num" id="globalTone">&nbsp;</span>
-        <span class="stat-label" data-i18n="avg_tone">average tone</span>
+        <span class="stat-label">average tone</span>
       </div>
       <div class="stat">
         <span class="stat-num" id="globalN">&nbsp;</span>
-        <span class="stat-label" data-i18n="mentions">article mentions read</span>
+        <span class="stat-label">article mentions read</span>
       </div>
       <div class="stat stat-wide">
         <svg id="globalSpark" class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -66,12 +68,12 @@
   <section class="mapwrap" aria-label="World map">
     <div class="map" id="map">
       <svg id="mapSvg" role="img" aria-labelledby="mapTitle" preserveAspectRatio="xMidYMid meet">
-        <title id="mapTitle">World map, each country coloured by the tone of news coverage</title>
+        <title id="mapTitle">World map, each country coloured by the tone of news coverage. Use the rankings or the search below for a text version.</title>
         <defs>
           <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="5" height="5" fill="var(--nodata)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--nodata-line)" stroke-width="1.4"/>
           </pattern>
-                  </defs>
+        </defs>
         <g id="viewport">
           <path id="sphere" fill="#121821"/>
           <path id="grat" class="grat"/>
@@ -83,25 +85,25 @@
       <div class="zoom" role="group" aria-label="Zoom">
         <button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         <button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-        <button type="button" id="zoomReset" aria-label="Reset view" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M3 3l3 3M13.5 10v3.5H10M13 13l-3-3M10 2.5h3.5V6M13 3l-3 3M6 13.5H2.5V10M3 13l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="zoomReset" aria-label="Show the whole world" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M3 3l3 3M13.5 10v3.5H10M13 13l-3-3M10 2.5h3.5V6M13 3l-3 3M6 13.5H2.5V10M3 13l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="tip" id="tip" role="tooltip" hidden></div>
-      <div class="loading" id="loading"><span></span><span data-i18n="loading">Reading the news…</span></div>
+      <div class="loading" id="loading"><span></span><span>Reading the news…</span></div>
     </div>
 
     <div class="under-map">
       <div class="legend" aria-label="Colour legend">
         <div class="legend-bar" aria-hidden="true"></div>
         <div class="legend-labels">
-          <span data-i18n="darker">darker</span>
-          <span data-i18n="world_avg" class="legend-mid">world norm</span>
-          <span data-i18n="brighter">brighter</span>
+          <span>darker</span>
+          <span class="legend-mid">world norm <span class="norm-val"></span></span>
+          <span>brighter</span>
         </div>
-        <div class="legend-nodata"><i aria-hidden="true"></i><span data-i18n="nodata">too little coverage</span></div>
+        <div class="legend-nodata"><i aria-hidden="true"></i><span>too little coverage</span></div>
       </div>
 
       <div class="timeline">
-        <button type="button" id="play" class="play" aria-label="Play the last weeks">
+        <button type="button" id="play" class="play" aria-label="Play the last 30 days" aria-pressed="false">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4l10 6-10 6z"/><g class="i-pause"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></g></svg>
         </button>
         <div class="slider">
@@ -115,7 +117,7 @@
 
   <aside class="panel" id="panel" hidden aria-labelledby="pName">
     <button type="button" class="panel-close" id="panelClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <p class="panel-kicker" data-i18n="coverage_of">News coverage of</p>
+    <p class="panel-kicker">News coverage of</p>
     <h2 id="pName"></h2>
     <div class="panel-score">
       <span class="swatch" id="pSwatch"></span>
@@ -125,50 +127,81 @@
       </div>
     </div>
     <dl class="p-facts">
-      <div><dt data-i18n="vs_week">vs. previous week</dt><dd id="pTrend"></dd></div>
-      <div><dt data-i18n="mentions_short">article mentions</dt><dd id="pN"></dd></div>
-      <div><dt data-i18n="conflict">conflict-related</dt><dd id="pConf"></dd></div>
-      <div><dt data-i18n="rank">rank today</dt><dd id="pRank"></dd></div>
+      <div><dt>vs. previous 7 days</dt><dd id="pTrend"></dd></div>
+      <div><dt>article mentions</dt><dd id="pN"></dd></div>
+      <div><dt>about conflict</dt><dd id="pConf"></dd></div>
+      <div><dt>rank that day</dt><dd id="pRank"></dd></div>
     </dl>
     <svg id="pSpark" class="spark spark-lg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg>
     <p class="p-spark-label" id="pSparkLabel"></p>
     <div id="pStories"></div>
-    <button type="button" class="share-country" id="pShare"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="share_country">Share this country</span></button>
+    <button type="button" class="share-country" id="pShare"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share this country</span></button>
   </aside>
 
-  <section class="explore" id="explore">
-    <div class="find">
-      <label for="search" data-i18n="find">Find a country</label>
-      <div class="find-row">
-        <input id="search" type="search" list="countryList" autocomplete="off" placeholder="Netherlands, Japan, Brazil…">
-        <datalist id="countryList"></datalist>
-      </div>
-    </div>
+  <section class="day-stories" id="dayStories" hidden aria-labelledby="dsHead">
+    <h2 id="dsHead">Two stories from <span id="dsDate">today</span></h2>
+    <div class="ds-cards" id="dsCards"></div>
+    <p class="rank-note">Picked among stories that at least ten articles covered. Headlines are rebuilt from web addresses.</p>
+  </section>
+
+  <section class="explore" id="explore" aria-label="Rankings and search">
     <div class="ranks">
       <div class="rank-col">
-        <h2><span class="rk-dot rk-bright" aria-hidden="true"></span><span data-i18n="brightest">Brightest coverage</span></h2>
+        <h2><span class="rk-dot rk-bright" aria-hidden="true"></span>Brightest coverage</h2>
         <ol id="topList" class="rank-list"></ol>
       </div>
       <div class="rank-col">
-        <h2><span class="rk-dot rk-dark" aria-hidden="true"></span><span data-i18n="darkest">Darkest coverage</span></h2>
+        <h2><span class="rk-dot rk-dark" aria-hidden="true"></span>Darkest coverage</h2>
         <ol id="bottomList" class="rank-list"></ol>
       </div>
+      <div class="rank-col" id="shiftCol">
+        <h2><span class="rk-dot rk-shift" aria-hidden="true"></span>Biggest shifts this week</h2>
+        <ol id="shiftList" class="rank-list"></ol>
+      </div>
     </div>
-    <p class="rank-note" data-i18n="rank_note">Among countries with at least 500 article mentions that day.</p>
+    <p class="rank-note">Brightest and darkest among countries with at least 500 article mentions that day. Shifts compare the last 7 days with the 7 before. Tap a country to see why.</p>
+
+    <div class="find">
+      <label for="search">Find a country</label>
+      <input id="search" type="search" list="countryList" autocomplete="off" placeholder="Netherlands, Japan, Brazil…">
+      <datalist id="countryList"></datalist>
+    </div>
+
     <div class="share-row">
-      <button type="button" class="share" id="shareBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="share">Share today’s mood</span></button>
-      <a class="download" id="ogLink" href="og/latest.png" download data-i18n="download">Download the map image</a>
+      <button type="button" class="share" id="shareBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v10M6 6l4-4 4 4M4 10.5v6h12v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share the planet’s mood</span></button>
+      <a class="download" id="ogLink" href="og/latest.png" download="planets-mood.png">Download the map image</a>
     </div>
   </section>
 
   <section class="how" id="how">
-    <div class="how-inner" id="howText"></div>
+    <div class="how-inner">
+      <h2>How it works</h2>
+      <p class="lede">Every day, news outlets around the world publish hundreds of thousands of stories. This map reads their tone and paints it onto the countries they are about.</p>
+      <h3>Where the data comes from</h3>
+      <p>The <a href="https://www.gdeltproject.org/">GDELT Project</a> continuously monitors online news worldwide, in many languages. It pulls out the events being reported (who did what, where) and scores the <strong>tone</strong> of every article: the share of positive words minus the share of negative words. Scores usually fall between −10 and +10.</p>
+      <h3>What is calculated</h3>
+      <p>Once a day the site takes GDELT’s list of events from the previous day, groups them by the <strong>country where the event takes place</strong>, and averages the tone of all articles covering them, weighted by how many articles there were. Roughly a million article mentions go into each day.</p>
+      <h3>Reading the colours</h3>
+      <p>News is negative on average, so the world’s “neutral” sits below zero, currently <span class="norm-val">around −2</span>. Colours are therefore relative to the <strong>world norm</strong>: the average global tone across the <span class="ndays">120</span> days on the slider. <span class="up">Blue</span> means coverage brighter than the norm, <span class="down">orange</span> darker. Hatched countries had fewer than 40 article mentions that day, too few to say anything.</p>
+      <p>The big word at the top compares the world’s tone that day with the same norm, on a scale from <em>grim</em> and <em>gloomy</em> through <em>uneasy</em>, <em>steady</em> and <em>hopeful</em> to <em>bright</em>.</p>
+      <h3>What this is not</h3>
+      <ul>
+        <li>It is <strong>not how people in a country feel</strong>. It is how news coverage about events there is written, by outlets anywhere in the world.</li>
+        <li>Coverage is uneven. Some countries and languages are much better represented in GDELT than others, and big stories crowd out small ones. GDELT’s location detection also makes mistakes.</li>
+        <li>Tone is measured with word lists, which miss sarcasm, context and nuance. A story about a cancelled war can still score negative.</li>
+        <li>Headlines are rebuilt from article web addresses, so they can be clipped or lower-case. They always link to the original source.</li>
+      </ul>
+      <h3>Updates</h3>
+      <p>GDELT publishes each day’s file the following morning, US time. A small robot on GitHub checks four times a day, redraws the map and keeps the last <span class="ndays">120</span> days. If the daily file is ever missing, the day is rebuilt from GDELT’s 15-minute files instead.</p>
+      <h3>Credits</h3>
+      <p>News data: The GDELT Project. Country shapes: Natural Earth (public domain) via world-atlas. Typefaces: Instrument Serif and Instrument Sans, SIL Open Font License. Made by <a href="https://github.com/s-m-a-r-t-ism">Smartism</a>. The code is open on <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">GitHub</a>.</p>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
-  <p id="footText"></p>
-  <p class="foot-meta"><span data-i18n="updated">Data updated</span> <span id="updated"></span> · <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">GitHub</a></p>
+  <p>Data: <a href="https://www.gdeltproject.org/">The GDELT Project</a> (Event Database, used under its open terms). Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a> via <a href="https://github.com/topojson/world-atlas">world-atlas</a> (public domain). This site measures the tone of news coverage, not how people feel.</p>
+  <p class="foot-meta">Data updated <span id="updated"></span> · <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">Source on GitHub</a></p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

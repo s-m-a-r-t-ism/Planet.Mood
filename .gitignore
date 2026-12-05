@@ -14,3 +14,9 @@ raw/
 # Environment
 .env
 .env.*
+
+# Built on every deploy by scripts/build_pages.py
+site/og/
+site/d/
+site/c/
+site/sitemap.xml

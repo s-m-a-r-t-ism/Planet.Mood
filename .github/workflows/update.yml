@@ -2,7 +2,7 @@ name: Update data and deploy
 
 on:
   schedule:
-    # GDELT publishes yesterday's file in the US morning; try a few times a day.
+    # GDELT publishes yesterday's file in the US morning; check a few times a day.
     - cron: "25 7 * * *"
     - cron: "25 12 * * *"
     - cron: "25 17 * * *"
@@ -43,25 +43,28 @@ jobs:
       - name: Install
         run: pip install pillow==11.*
 
+      - name: Self-check
+        run: python scripts/test_pipeline.py
+
       - name: Fetch GDELT and aggregate
         # a failing download must never take the site down: keep the last good data
         run: python scripts/update.py --days "${{ github.event.inputs.days || '120' }}" || echo "::warning::update.py failed, keeping previous data"
-
-      - name: Share images and permalink pages
-        run: python scripts/build_pages.py
 
       - name: Commit data
         run: |
           git config user.name "planet-mood-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data site/og site/d site/c site/sitemap.xml
+          git add site/data
           if git diff --cached --quiet; then
             echo "no data changes"
           else
-            git commit -m "data: $(python -c "import json;print(json.load(open('site/data/latest.json'))['date'])")"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            git commit -q -m "data: $(python -c "import json;print(json.load(open('site/data/latest.json'))['date'])")"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
           fi
+
+      - name: Share images and permalink pages
+        run: python scripts/build_pages.py
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
@@ -69,3 +72,14 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      - name: Alert when data is stale
+        # a red run makes GitHub email the owner; the site itself keeps working
+        run: |
+          python - <<'PY'
+          import json, datetime as dt, sys
+          d = dt.date.fromisoformat(json.load(open("site/data/latest.json"))["date"])
+          age = (dt.datetime.now(dt.timezone.utc).date() - d).days
+          print("latest day:", d, "age:", age, "days")
+          sys.exit(1 if age > 3 else 0)
+          PY

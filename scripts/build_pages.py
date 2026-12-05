@@ -1,13 +1,14 @@
-"""Render share images (Open Graph) and static permalink stubs.
+"""Build-time share assets (not committed; regenerated on every deploy).
 
-  site/og/latest.png, site/og/YYYY-MM-DD.png   1200x630 map cards
+  site/og/latest.png, site/og/YYYY-MM-DD.png   1200x630 world cards
+  site/og/c/<iso>.png                          1200x630 country cards (latest day)
   site/d/YYYY-MM-DD/index.html                 per-date share page
   site/c/<iso>/index.html                      per-country share page
   site/sitemap.xml
 
 Needs Pillow. Run after update.py.
 """
-import json, math, re, sys, html
+import datetime as dt, html, json, math, shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -16,10 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 DATA = SITE / "data"
 FONTS = ROOT / "scripts" / "fonts"
-URL = "https://s-m-a-r-t-ism.github.io/Planet.Mood/"
+URL = "https://mood.smartism.art/"
+HOST = "mood.smartism.art"
 MIN_N = 40
-THE = set("NL US GB PH BS GM CZ CD CF DO AE MV MH SB KY FK FO VA CK TC VG VI KM SC".split())
+RANK_N = 500
 SPAN = 2.5
+THE = set("NL US GB PH BS GM CZ CD CF DO AE MV MH SB KY FK FO VA CK TC VG VI KM SC".split())
 
 # ---- colour ramp: identical to app.js (OKLab between stops) ----
 STOPS = ["#f0673a", "#c9784f", "#8a7f70", "#5b8fa0", "#4fcfe6"]
@@ -67,6 +70,10 @@ def color(tone, norm):
     return RAMP[round((x + 1) * 50)]
 
 
+def mix(c, bg, f):
+    return tuple(round(a * f + b * (1 - f)) for a, b in zip(c, bg))
+
+
 MOODS = ["grim", "gloomy", "uneasy", "steady", "hopeful", "bright"]
 
 
@@ -84,13 +91,16 @@ def gstats(hist):
     return mean, sd
 
 
+def fmt_tone(v):
+    return f"{v:+.2f}".replace("-", "−")
+
+
 # ---- geometry ----
 def parse_rings(d):
     rings = []
     for part in d.split("M")[1:]:
-        part = part.rstrip("Z")
         pts = []
-        for xy in part.split("L"):
+        for xy in part.rstrip("Z").split("L"):
             x, y = xy.split(" ")
             pts.append((float(x), float(y)))
         if len(pts) >= 3:
@@ -98,84 +108,211 @@ def parse_rings(d):
     return rings
 
 
+_fonts = {}
+
+
 def font(name, size):
-    f = ImageFont.truetype(str(FONTS / name), size)
-    if name == "InstrumentSans.ttf":
-        try:
-            f.set_variation_by_axes([100, 500])
-        except Exception:
-            pass
-    return f
+    key = (name, size)
+    if key not in _fonts:
+        f = ImageFont.truetype(str(FONTS / name), size)
+        if name == "InstrumentSans.ttf":
+            try:
+                f.set_variation_by_axes([100, 500])
+            except Exception:
+                pass
+        _fonts[key] = f
+    return _fonts[key]
 
 
 BG = (11, 14, 19)
+OCEAN = (18, 24, 33)
 INK = (237, 232, 222)
+INK2 = (201, 195, 182)
 MUTED = (143, 138, 128)
 NODATA = (26, 32, 41)
+SS = 2
 
 
-def render(geo, hist, idx, out):
-    SS = 2
+def tone_at(hist, iso, i):
+    h = hist["countries"].get(iso)
+    if h and h["n"][i] >= MIN_N and h["t"][i] is not None:
+        return h["t"][i]
+    return None
+
+
+def ranked(hist, i, names):
+    out = [(iso, h["t"][i]) for iso, h in hist["countries"].items()
+           if iso in names and h["n"][i] >= RANK_N and h["t"][i] is not None]
+    return sorted(out, key=lambda x: -x[1])
+
+
+def legend(dr, lx, ly, lw):
+    for i in range(lw):
+        dr.line([(lx + i, ly), (lx + i, ly + 8 * SS)], fill=RAMP[round(i / (lw - 1) * 100)])
+    tiny = font("InstrumentSans.ttf", 17 * SS)
+    dr.text((lx, ly + 16 * SS), "darker", font=tiny, fill=MUTED)
+    dr.text((lx + lw, ly + 16 * SS), "brighter", font=tiny, fill=MUTED, anchor="ra")
+
+
+def finish(img, out):
+    img = img.resize((img.width // SS, img.height // SS), Image.LANCZOS)
+    img = img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    img.save(out, optimize=True)
+
+
+def long_date(d):
+    d = dt.date.fromisoformat(d)
+    return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}"
+
+
+def short_date(d):
+    d = dt.date.fromisoformat(d)
+    return f"{d.day} {d.strftime('%b')}"
+
+
+def render_world(geo, shapes, hist, idx, names, out):
     W, H = 1200 * SS, 630 * SS
     img = Image.new("RGB", (W, H), BG)
     dr = ImageDraw.Draw(img)
     mean, sd = gstats(hist)
-    norm = mean
     gt = hist["global"]["t"][idx]
-    z = (gt - mean) / sd
-    word = MOODS[mood_index(z)]
-    mood_col = color(norm + (gt - mean) * (SPAN / max(sd * 2.2, 0.3)), norm)
+    word = MOODS[mood_index((gt - mean) / sd)]
+    mood_col = color(mean + (gt - mean) * (SPAN / max(sd * 2.2, 0.3)), mean)
 
-    # map
     vw, vh = geo["w"], geo["view"][3]
     mw = 960 * SS
     s = mw / vw
     ox, oy = (W - mw) / 2, H - vh * s - 10 * SS
-    sph = parse_rings(geo["sphere"])[0]
-    dr.polygon([(ox + x * s, oy + y * s) for x, y in sph], fill=(17, 23, 31))
-    for c in sorted(geo["countries"], key=lambda c: -c["a"]):
-        h = hist["countries"].get(c["id"])
-        t = None
-        if h and h["n"][idx] >= MIN_N and h["t"][idx] is not None:
-            t = h["t"][idx]
-        fill = color(t, norm) if t is not None else NODATA
-        for r in parse_rings(c["d"]):
+    dr.polygon([(ox + x * s, oy + y * s) for x, y in parse_rings(geo["sphere"])[0]], fill=OCEAN)
+    for iso, rings, _ in shapes:
+        t = tone_at(hist, iso, idx)
+        fill = color(t, mean) if t is not None else NODATA
+        for r in rings:
             dr.polygon([(ox + x * s, oy + y * s) for x, y in r], fill=fill, outline=BG, width=1)
-    # text
+
     serif = font("InstrumentSerif-Regular.ttf", 78 * SS)
     italic = font("InstrumentSerif-Italic.ttf", 78 * SS)
     small = font("InstrumentSans.ttf", 22 * SS)
     brand = font("InstrumentSerif-Regular.ttf", 30 * SS)
+    tiny = font("InstrumentSans.ttf", 17 * SS)
     x0, y0 = 64 * SS, 46 * SS
     dr.text((x0, y0), "The Planet’s Mood", font=brand, fill=INK)
-    import datetime as dt
-    d = dt.date.fromisoformat(hist["dates"][idx])
-    ds = f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}  ·  the tone of the world’s news"
-    dr.text((W - 64 * SS, y0 + 10 * SS), ds, font=small, fill=MUTED, anchor="ra")
+    dr.text((W - 64 * SS, y0 + 10 * SS), f"{long_date(hist['dates'][idx])}  ·  the tone of the world’s news",
+            font=small, fill=MUTED, anchor="ra")
     latest = idx == len(hist["dates"]) - 1
     pre = "Today the planet feels " if latest else "That day the planet felt "
     y1 = 100 * SS
     dr.text((x0, y1), pre, font=serif, fill=INK)
-    wpre = dr.textlength(pre, font=serif)
-    dr.text((x0 + wpre, y1), word, font=italic, fill=mood_col)
-    dr.text((x0 + wpre + dr.textlength(word, font=italic), y1), ".", font=serif, fill=INK)
+    wp = dr.textlength(pre, font=serif)
+    dr.text((x0 + wp, y1), word, font=italic, fill=mood_col)
+    dr.text((x0 + wp + dr.textlength(word, font=italic), y1), ".", font=serif, fill=INK)
 
-    # legend bottom-left
-    lx, ly, lw = 64 * SS, H - 58 * SS, 220 * SS
-    for i in range(lw):
-        c = RAMP[round(i / (lw - 1) * 100)]
-        dr.line([(lx + i, ly), (lx + i, ly + 8 * SS)], fill=c)
-    tiny = font("InstrumentSans.ttf", 17 * SS)
-    dr.text((lx, ly + 16 * SS), "darker", font=tiny, fill=MUTED)
-    dr.text((lx + lw, ly + 16 * SS), "brighter", font=tiny, fill=MUTED, anchor="ra")
-    tone_s = f"{gt:+.2f}".replace("-", "−")
-    dr.text((W - 64 * SS, H - 50 * SS), f"world tone {tone_s}  ·  s-m-a-r-t-ism.github.io/Planet.Mood",
-            font=tiny, fill=MUTED, anchor="ra")
-
-    img = img.resize((1200, 630), Image.LANCZOS)
-    img = img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    img.save(out, optimize=True)
+    legend(dr, 64 * SS, H - 58 * SS, 220 * SS)
+    rk = ranked(hist, idx, names)
+    if len(rk) >= 2:
+        line = f"Brightest: {names[rk[0][0]]}   ·   Darkest: {names[rk[-1][0]]}"
+        dr.text((W - 64 * SS, H - 74 * SS), line, font=tiny, fill=INK2, anchor="ra")
+    dr.text((W - 64 * SS, H - 46 * SS), f"world tone {fmt_tone(gt)}  ·  {HOST}", font=tiny, fill=MUTED, anchor="ra")
+    finish(img, out)
     return word
+
+
+def fit_text(dr, text, name, start, maxw):
+    size = start
+    while size > 30:
+        f = font(name, size * SS)
+        if dr.textlength(text, font=f) <= maxw:
+            return f
+        size -= 4
+    return font(name, 30 * SS)
+
+
+def render_country(geo, shapes, hist, iso, names, out):
+    W, H = 1200 * SS, 630 * SS
+    idx = len(hist["dates"]) - 1
+    mean, _ = gstats(hist)
+    img = Image.new("RGB", (W, H), BG)
+    dr = ImageDraw.Draw(img)
+    c = next(c for c in geo["countries"] if c["id"] == iso)
+    t = tone_at(hist, iso, idx)
+
+    # map crop on the right
+    cx0, cw, ch = 600 * SS, 600 * SS, H
+    dr.rectangle([cx0, 0, W, H], fill=OCEAN)
+    s = math.sqrt(0.05 * cw * ch / max(c["a"], 0.4))
+    s = max(cw / 520, min(cw / 70, s))
+    mx, my = c["c"]
+    ox, oy = cx0 + cw / 2 - mx * s, ch / 2 - my * s
+    sel_rings = None
+    for code, rings, (x0, y0, x1, y1) in shapes:
+        if ox + x1 * s < cx0 or ox + x0 * s > W or oy + y1 * s < 0 or oy + y0 * s > H:
+            continue
+        tt = tone_at(hist, code, idx)
+        fill = color(tt, mean) if tt is not None else NODATA
+        if code != iso:
+            fill = mix(fill, OCEAN, 0.5)
+        else:
+            sel_rings = rings
+        for r in rings:
+            dr.polygon([(ox + x * s, oy + y * s) for x, y in r], fill=fill, outline=BG, width=SS)
+    if sel_rings:
+        for r in sel_rings:
+            pts = [(ox + x * s, oy + y * s) for x, y in r]
+            dr.line(pts + [pts[0]], fill=INK, width=3 * SS, joint="curve")
+    if c["a"] < 6:  # tiny country: mark it
+        px, py = ox + mx * s, oy + my * s
+        dr.ellipse([px - 14 * SS, py - 14 * SS, px + 14 * SS, py + 14 * SS], outline=INK, width=3 * SS)
+    dr.rectangle([0, 0, cx0 - 1, H], fill=BG)  # keep the text side clean
+
+    x0 = 64 * SS
+    dr.text((x0, 46 * SS), "The Planet’s Mood", font=font("InstrumentSerif-Regular.ttf", 30 * SS), fill=INK)
+    dr.text((x0, 120 * SS), "How the world’s news talks about", font=font("InstrumentSans.ttf", 24 * SS), fill=MUTED)
+    nm = names[iso]
+    f = fit_text(dr, nm, "InstrumentSerif-Regular.ttf", 92, 480 * SS)
+    dr.text((x0, 150 * SS), nm, font=f, fill=INK)
+    big = font("InstrumentSans.ttf", 64 * SS)
+    small = font("InstrumentSans.ttf", 22 * SS)
+    y = 290 * SS
+    if t is not None:
+        dr.rounded_rectangle([x0, y + 10 * SS, x0 + 52 * SS, y + 62 * SS], radius=12 * SS, fill=color(t, mean))
+        dr.text((x0 + 72 * SS, y), fmt_tone(t), font=big, fill=INK)
+        rel = t - hist["global"]["t"][idx]
+        dr.text((x0 + 72 * SS, y + 78 * SS),
+                f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world, {short_date(hist['dates'][idx])}",
+                font=small, fill=INK2)
+    else:
+        dr.text((x0, y + 20 * SS), "Too little coverage today", font=small, fill=INK2)
+    # sparkline, last 60 days
+    h = hist["countries"][iso]
+    vals = [(v if n >= MIN_N else None) for v, n in zip(h["t"][-60:], h["n"][-60:])]
+    nums = [v for v in vals if v is not None]
+    if len(nums) >= 5:
+        sx, sy, sw, sh = x0, 440 * SS, 470 * SS, 70 * SS
+        lo, hi = min(nums + [mean]), max(nums + [mean])
+        if hi - lo < 0.5:
+            lo, hi = (lo + hi) / 2 - 0.25, (lo + hi) / 2 + 0.25
+        X = lambda i: sx + i / max(1, len(vals) - 1) * sw
+        Y = lambda v: sy + sh - (v - lo) / (hi - lo) * sh
+        by = Y(mean)
+        for xx in range(int(sx), int(sx + sw), 10 * SS):
+            dr.line([(xx, by), (xx + 4 * SS, by)], fill=(47, 55, 67), width=SS)
+        seg = []
+        for i, v in enumerate(vals):
+            if v is None:
+                if len(seg) > 1:
+                    dr.line(seg, fill=INK2, width=2 * SS, joint="curve")
+                seg = []
+            else:
+                seg.append((X(i), Y(v)))
+        if len(seg) > 1:
+            dr.line(seg, fill=INK2, width=2 * SS, joint="curve")
+        if vals[-1] is not None:
+            px, py = X(len(vals) - 1), Y(vals[-1])
+            dr.ellipse([px - 5 * SS, py - 5 * SS, px + 5 * SS, py + 5 * SS], fill=INK)
+        dr.text((sx, sy + sh + 12 * SS), "last 60 days  ·  dashed line: world norm",
+                font=font("InstrumentSans.ttf", 16 * SS), fill=MUTED)
+    dr.text((x0, H - 50 * SS), HOST, font=font("InstrumentSans.ttf", 17 * SS), fill=MUTED)
+    finish(img, out)
 
 
 STUB = """<!doctype html>
@@ -183,6 +320,7 @@ STUB = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<meta name="robots" content="noindex, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Planet's Mood">
 <meta property="og:title" content="{title}">
@@ -190,87 +328,82 @@ STUB = """<!doctype html>
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{img}">
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<style>body{{background:#0b0e13;color:#ede8de;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh}}a{{color:inherit}}</style>
-<script>(function(){{var q=new URLSearchParams(location.search);{set}location.replace("../../?"+q.toString());}})();</script>
+<style>body{{background:#0b0e13;color:#ede8de;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0}}a{{color:inherit}}</style>
+<script>(function(){{var q=new URLSearchParams(location.search);{set}location.replace("../../?"+q.toString()+location.hash);}})();</script>
 </head><body><p><a href="../../?{qs}">{title}</a></p></body></html>
 """
 
 
-def stub(path, title, desc, url, img, params):
+def stub(path, title, desc, url, img, alt, params):
     sets = "".join(f'if(!q.has("{k}"))q.set("{k}","{v}");' for k, v in params.items())
     qs = "&amp;".join(f"{k}={v}" for k, v in params.items())
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(STUB.format(title=html.escape(title), desc=html.escape(desc), url=url, img=img, set=sets, qs=qs),
-                    encoding="utf-8")
+    path.write_text(STUB.format(title=html.escape(title), desc=html.escape(desc), url=url, img=img,
+                                alt=html.escape(alt), set=sets, qs=qs), encoding="utf-8")
 
 
 def main():
     geo = json.loads((DATA / "geo.json").read_text(encoding="utf-8"))
     hist = json.loads((DATA / "history.json").read_text(encoding="utf-8"))
     names = {c["id"]: c["n"] for c in geo["countries"]}
+    shapes = []
+    for c in sorted(geo["countries"], key=lambda c: -c["a"]):
+        rings = parse_rings(c["d"])
+        xs = [x for r in rings for x, _ in r] or [c["c"][0]]
+        ys = [y for r in rings for _, y in r] or [c["c"][1]]
+        shapes.append((c["id"], rings, (min(xs), min(ys), max(xs), max(ys))))
+
+    for d in ("og", "d", "c"):
+        shutil.rmtree(SITE / d, ignore_errors=True)
     og = SITE / "og"
-    og.mkdir(exist_ok=True)
+    (og / "c").mkdir(parents=True)
     dates = hist["dates"]
     last = len(dates) - 1
-    mean, sd = gstats(hist)
     words = {}
     for i, d in enumerate(dates):
-        p = og / f"{d}.png"
-        if not p.exists() or i >= last - 1:
-            words[d] = render(geo, hist, i, p)
-            print("og", d, words[d])
-        else:
-            words[d] = MOODS[mood_index((hist["global"]["t"][i] - mean) / sd)]
-    # latest card is a copy of the newest date card
-    (og / "latest.png").write_bytes((og / f"{dates[last]}.png").read_bytes())
-    for p in og.glob("*.png"):
-        if p.stem != "latest" and p.stem not in dates:
-            p.unlink()
+        words[d] = render_world(geo, shapes, hist, i, names, og / f"{d}.png")
+    shutil.copy(og / f"{dates[last]}.png", og / "latest.png")
+    print("world cards:", len(dates), "latest:", words[dates[last]])
 
-    # date stubs
-    keep = set()
     for i, d in enumerate(dates):
         tone = hist["global"]["t"][i]
-        title = f"{d}: the planet felt {words[d]} · The Planet's Mood"
-        desc = f"On {d} the world's news had an average tone of {tone:+.2f}. See how the news felt, country by country."
-        stub(SITE / "d" / d / "index.html", title, desc, f"{URL}d/{d}/", f"{URL}og/{d}.png", {"date": d})
-        keep.add(d)
-    for p in (SITE / "d").iterdir():
-        if p.name not in keep:
-            for f in p.iterdir():
-                f.unlink()
-            p.rmdir()
+        nice = long_date(d)
+        stub(SITE / "d" / d / "index.html", f"On {nice} the planet felt {words[d]}",
+             f"The world's news had an average tone of {fmt_tone(tone)} that day. See how it felt, country by country.",
+             f"{URL}d/{d}/", f"{URL}og/{d}.png", f"World map of news tone on {nice}", {"date": d})
 
-    # country stubs (latest values in the description)
-    for iso, h in hist["countries"].items():
+    n_c = 0
+    for iso in hist["countries"]:
         if iso not in names:
             continue
-        n = h["n"][last]
-        t = h["t"][last]
         nm = names[iso]
-        if iso in THE:
-            nm = "the " + nm
-        if t is not None and n >= MIN_N:
+        the = ("the " + nm) if iso in THE else nm
+        t = tone_at(hist, iso, last)
+        if t is not None:
             rel = t - hist["global"]["t"][last]
-            desc = (f"News about {nm} today has a tone of {t:+.2f}, "
+            desc = (f"News about {the} has a tone of {fmt_tone(t)} today, "
                     f"{abs(rel):.2f} {'brighter' if rel >= 0 else 'darker'} than the world. See the stories behind it.")
         else:
-            desc = f"How the world's news talks about {nm}, day by day."
-        stub(SITE / "c" / iso.lower() / "index.html", f"{names[iso]} in the news · The Planet's Mood", desc,
-             f"{URL}c/{iso.lower()}/", f"{URL}og/latest.png", {"country": iso.lower()})
+            desc = f"How the world's news talks about {the}, day by day."
+        render_country(geo, shapes, hist, iso, names, og / "c" / f"{iso.lower()}.png")
+        stub(SITE / "c" / iso.lower() / "index.html", f"How the world’s news talks about {the}", desc,
+             f"{URL}c/{iso.lower()}/", f"{URL}og/c/{iso.lower()}.png", f"News tone card for {nm}",
+             {"country": iso.lower()})
+        n_c += 1
+    print("country cards:", n_c)
 
-    # sitemap
-    urls = [URL] + [f"{URL}d/{d}/" for d in dates[-30:]] + [f"{URL}c/{i.lower()}/" for i in sorted(hist["countries"]) if i in names]
+    urls = [URL] + [f"{URL}?date={d}" for d in dates[-30:]] + \
+           [f"{URL}?country={i.lower()}" for i in sorted(hist["countries"]) if i in names]
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    print("pages done:", len(dates), "dates,", len(hist["countries"]), "countries")
+        + "".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

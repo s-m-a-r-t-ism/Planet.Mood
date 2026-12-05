@@ -4,135 +4,34 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const SVGNS = "http://www.w3.org/2000/svg";
+  const SHARE_BASE = "https://mood.smartism.art/";
   const MIN_N = 40;        // below this many article mentions a country is "too little coverage"
   const RANK_N = 500;      // minimum for the top/bottom lists
   const SPAN = 2.5;        // tone points from the norm to the end of the colour scale
   const DOT_AREA = 6;      // countries smaller than this (svg units^2) also get a tappable dot
+  const THE = new Set("NL US GB PH BS GM CZ CD CF DO AE MV MH SB KY FK FO VA CK TC VG VI KM SC".split(" "));
+  // works at the domain root and under /Planet.Mood/
   const BASE = new URL("./", location.href).href.replace(/(d|c)\/[^/]+\/$/, "");
+  const MOODS = ["grim", "gloomy", "uneasy", "steady", "hopeful", "bright"];
 
-  // ---------------- i18n ----------------
-  const T = {
-    en: {
-      skip: "Skip to country list", how_short: "How it works", kicker: "the tone of the world’s news",
-      pre: "Today the planet feels", pre_past: "That day the planet felt", post: ".",
-      avg_tone: "average tone", mentions: "article mentions read", loading: "Reading the news…",
-      darker: "darker", world_avg: "world norm", brighter: "brighter", nodata: "too little coverage",
-      coverage_of: "News coverage of", vs_week: "vs. previous week", mentions_short: "article mentions",
-      conflict: "about conflict", rank: "rank that day", find: "Find a country",
-      brightest: "Brightest coverage", darkest: "Darkest coverage",
-      rank_note: "Among countries with at least 500 article mentions that day. Tap one to see why.",
-      share: "Share today’s mood", share_country: "Share this country", download: "Download the map image",
-      updated: "Data updated", copied: "Link copied", play: "Play the last weeks", pause: "Pause",
-      moods: ["grim", "gloomy", "uneasy", "steady", "hopeful", "bright"],
-      vsNorm: (d, days) => d === 0 ? `right on its ${days}-day norm` : `${fmtAbs(d)} ${d > 0 ? "brighter" : "darker"} than its ${days}-day norm`,
-      vsWorld: d => `${fmtAbs(d)} ${d >= 0 ? "brighter" : "darker"} than the world that day`,
-      rankOf: (r, n) => `${r} of ${n}`, noRank: "not ranked",
-      spark: n => `Tone over the last ${n} days`,
-      mostCovered: "Most covered stories", brightStory: "Brightest story", darkStory: "Darkest story",
-      storyNote: "Headlines are reconstructed from the article’s web address and link to the original publisher.",
-      noStories: "No stories available for this day.",
-      nodataPanel: "Too little coverage that day to say much.",
-      tipNo: "too little coverage",
-      shareText: (w) => `Today the planet feels ${w}. The tone of the world’s news, country by country:`,
-      shareCountry: (c, t) => `How the world’s news talks about ${c} today: ${t}.`,
-      tone: "tone",
-      footer: `Data: <a href="https://www.gdeltproject.org/">The GDELT Project</a> (Event Database, used under its open terms). Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a> via <a href="https://github.com/topojson/world-atlas">world-atlas</a> (public domain). Type: Instrument Serif &amp; Instrument Sans (SIL OFL). This site measures the tone of news coverage, not how people feel.`,
-      how: `
-<h2>How it works</h2>
-<p class="lede">Every day, news outlets around the world publish hundreds of thousands of stories. This map reads their tone and paints it onto the countries they are about.</p>
-<h3>Where the data comes from</h3>
-<p>The <a href="https://www.gdeltproject.org/">GDELT Project</a> continuously monitors online news worldwide, in many languages. It pulls out the events being reported (who did what, where) and scores the <strong>tone</strong> of every article: the share of positive words minus the share of negative words. Scores usually fall between −10 and +10.</p>
-<h3>What we calculate</h3>
-<p>Once a day we take GDELT’s list of events from the previous day, group them by the <strong>country where the event takes place</strong>, and average the tone of all articles covering them, weighted by how many articles there were. Roughly a million article mentions go into each day.</p>
-<h3>Reading the colours</h3>
-<p>News is negative on average, so the world’s “neutral” sits below zero, currently <span class="norm-val">around −2</span>. Colours are therefore relative to the <strong>world norm</strong>: the average global tone across all the days on the slider. <span class="up">Blue</span> means coverage brighter than the norm, <span class="down">orange</span> darker. Hatched countries had fewer than ${MIN_N} article mentions that day, too few to say anything.</p>
-<p>The big word at the top compares the world’s tone that day with the same norm: from <em>grim</em> through <em>uneasy</em> and <em>steady</em> to <em>bright</em>.</p>
-<h3>What this is not</h3>
-<ul>
-<li>It is <strong>not how people in a country feel</strong>. It is how news coverage about events there is written, by outlets anywhere in the world.</li>
-<li>Coverage is uneven. Some countries and languages are much better represented in GDELT than others, and big stories crowd out small ones.</li>
-<li>Tone is measured by word lists, which miss sarcasm, context and nuance. A story about a cancelled war can score negative.</li>
-<li>Headlines shown are rebuilt from article web addresses, so they can be clipped or lower-case. They always link to the original source.</li>
-</ul>
-<h3>Updates</h3>
-<p>GDELT publishes each day’s file the following morning (US time). A small robot on GitHub fetches it a few times a day and redraws the map, keeping roughly the last four months of history.</p>
-<h3>Credits</h3>
-<p>News data: The GDELT Project. Country shapes: Natural Earth (public domain) via world-atlas. Typefaces: Instrument Serif and Instrument Sans, SIL Open Font License. Made by <a href="https://github.com/s-m-a-r-t-ism">Smartism</a>. Code on <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">GitHub</a>.</p>`,
-    },
-    nl: {
-      skip: "Naar de landenlijst", how_short: "Hoe werkt het", kicker: "de toon van het wereldnieuws",
-      pre: "Vandaag voelt de planeet zich", pre_past: "Die dag voelde de planeet zich", post: ".",
-      avg_tone: "gemiddelde toon", mentions: "artikelvermeldingen gelezen", loading: "Het nieuws wordt gelezen…",
-      darker: "somberder", world_avg: "wereldnorm", brighter: "zonniger", nodata: "te weinig berichtgeving",
-      coverage_of: "Nieuws over", vs_week: "t.o.v. vorige week", mentions_short: "artikelvermeldingen",
-      conflict: "over conflict", rank: "plek die dag", find: "Zoek een land",
-      brightest: "Zonnigste berichtgeving", darkest: "Somberste berichtgeving",
-      rank_note: "Van landen met minstens 500 artikelvermeldingen die dag. Tik er een aan om te zien waarom.",
-      share: "Deel de stemming van vandaag", share_country: "Deel dit land", download: "Download de kaart als afbeelding",
-      updated: "Data bijgewerkt", copied: "Link gekopieerd", play: "Speel de afgelopen weken af", pause: "Pauze",
-      moods: ["grimmig", "somber", "onrustig", "kalm", "hoopvol", "zonnig"],
-      vsNorm: (d, days) => d === 0 ? `precies op de norm van ${days} dagen` : `${fmtAbs(d)} ${d > 0 ? "zonniger" : "somberder"} dan de norm van ${days} dagen`,
-      vsWorld: d => `${fmtAbs(d)} ${d >= 0 ? "zonniger" : "somberder"} dan de wereld die dag`,
-      rankOf: (r, n) => `${r} van ${n}`, noRank: "niet gerangschikt",
-      spark: n => `Toon over de laatste ${n} dagen`,
-      mostCovered: "Meest beschreven verhalen", brightStory: "Zonnigste verhaal", darkStory: "Somberste verhaal",
-      storyNote: "Koppen zijn afgeleid van het webadres van het artikel en linken naar de oorspronkelijke bron (meestal Engelstalig).",
-      noStories: "Geen verhalen beschikbaar voor deze dag.",
-      nodataPanel: "Te weinig berichtgeving die dag om iets te zeggen.",
-      tipNo: "te weinig berichtgeving",
-      shareText: (w) => `Vandaag voelt de planeet zich ${w}. De toon van het wereldnieuws, land voor land:`,
-      shareCountry: (c, t) => `Hoe het wereldnieuws vandaag over ${c} praat: ${t}.`,
-      tone: "toon",
-      footer: `Data: <a href="https://www.gdeltproject.org/">The GDELT Project</a> (Event Database, gebruikt onder de open voorwaarden). Kaart: <a href="https://www.naturalearthdata.com/">Natural Earth</a> via <a href="https://github.com/topojson/world-atlas">world-atlas</a> (publiek domein). Letters: Instrument Serif &amp; Instrument Sans (SIL OFL). Deze site meet de toon van nieuwsberichten, niet hoe mensen zich voelen.`,
-      how: `
-<h2>Hoe werkt het</h2>
-<p class="lede">Elke dag publiceren nieuwsmedia over de hele wereld honderdduizenden berichten. Deze kaart leest hun toon en schildert die op de landen waar ze over gaan.</p>
-<h3>Waar de data vandaan komt</h3>
-<p>Het <a href="https://www.gdeltproject.org/">GDELT Project</a> volgt doorlopend online nieuws wereldwijd, in veel talen. Het haalt de gebeurtenissen eruit (wie deed wat, waar) en geeft elk artikel een <strong>toonscore</strong>: het aandeel positieve woorden min het aandeel negatieve woorden. Scores liggen meestal tussen −10 en +10.</p>
-<h3>Wat we berekenen</h3>
-<p>Eén keer per dag nemen we GDELT’s lijst met gebeurtenissen van de vorige dag, groeperen die per <strong>land waar de gebeurtenis plaatsvindt</strong>, en middelen de toon van alle artikelen erover, gewogen naar het aantal artikelen. Per dag gaat het om ongeveer een miljoen artikelvermeldingen.</p>
-<h3>De kleuren lezen</h3>
-<p>Nieuws is gemiddeld negatief, dus het “neutrale” punt van de wereld ligt onder nul, nu <span class="norm-val">rond −2</span>. De kleuren zijn daarom relatief ten opzichte van de <strong>wereldnorm</strong>: de gemiddelde wereldwijde toon over alle dagen op de schuifbalk. <span class="up">Blauw</span> betekent zonniger dan de norm, <span class="down">oranje</span> somberder. Gearceerde landen hadden die dag minder dan ${MIN_N} artikelvermeldingen, te weinig om iets over te zeggen.</p>
-<p>Het grote woord bovenaan vergelijkt de toon van de wereld die dag met dezelfde norm: van <em>grimmig</em> via <em>onrustig</em> en <em>kalm</em> tot <em>zonnig</em>.</p>
-<h3>Wat dit níet is</h3>
-<ul>
-<li>Het is <strong>niet hoe mensen in een land zich voelen</strong>. Het is hoe berichtgeving over gebeurtenissen dáár geschreven wordt, door media waar dan ook ter wereld.</li>
-<li>De dekking is ongelijk. Sommige landen en talen zijn veel beter vertegenwoordigd in GDELT dan andere, en grote verhalen verdringen kleine.</li>
-<li>Toon wordt gemeten met woordenlijsten, die sarcasme, context en nuance missen. Een bericht over een afgeblazen oorlog kan negatief scoren.</li>
-<li>De getoonde koppen zijn afgeleid van webadressen, dus soms afgekapt of zonder hoofdletters. Ze linken altijd naar de oorspronkelijke bron.</li>
-</ul>
-<h3>Verversen</h3>
-<p>GDELT publiceert het bestand van een dag de ochtend erna (Amerikaanse tijd). Een kleine robot op GitHub haalt het een paar keer per dag op en tekent de kaart opnieuw, met ongeveer de laatste vier maanden historie.</p>
-<h3>Bronnen</h3>
-<p>Nieuwsdata: The GDELT Project. Landsgrenzen: Natural Earth (publiek domein) via world-atlas. Letters: Instrument Serif en Instrument Sans, SIL Open Font License. Gemaakt door <a href="https://github.com/s-m-a-r-t-ism">Smartism</a>. Code op <a href="https://github.com/s-m-a-r-t-ism/Planet.Mood">GitHub</a>.</p>`,
-    },
-  };
-  const NL_NAMES = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["nl"], { type: "region" }) : null;
-
-  // ---------------- state ----------------
   const S = {
-    lang: "en", geo: null, hist: null, latest: null, idx: 0, sel: null,
-    norm: -1.8, dayCache: new Map(), byId: new Map(), els: new Map(), playing: false, timer: null,
+    geo: null, hist: null, latest: null, idx: 0, sel: null,
+    norm: -2, dayCache: new Map(), byId: new Map(), els: new Map(), playing: false, timer: null,
   };
-  const t = k => T[S.lang][k];
 
   // ---------------- formatting ----------------
-  const minus = s => s.replace("-", "−");
-  const nf = (d, o) => new Intl.NumberFormat(S.lang === "nl" ? "nl-NL" : "en-GB", o).format(d);
-  const fmtTone = v => minus((v > 0 ? "+" : "") + nf(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-  const fmtAbs = v => nf(Math.abs(v), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtN = v => v >= 1e6 ? nf(v / 1e6, { maximumFractionDigits: 2 }) + (S.lang === "nl" ? " mln" : "M")
-    : v >= 1e4 ? nf(Math.round(v / 1e3)) + "k" : nf(v);
+  const NF = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat("en-GB");
+  const fmtTone = v => (v > 0 ? "+" : v < 0 ? "−" : "") + NF.format(Math.abs(v));
+  const fmtAbs = v => NF.format(Math.abs(v));
+  const fmtN = v => v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e4 ? Math.round(v / 1e3) + "k" : nf0.format(v);
   const dateObj = s => new Date(s + "T12:00:00Z");
-  const fmtDate = (s, o) => new Intl.DateTimeFormat(S.lang === "nl" ? "nl-NL" : "en-GB", { timeZone: "UTC", ...o }).format(dateObj(s));
-  const name = iso => {
-    const c = S.byId.get(iso);
-    if (S.lang === "nl" && NL_NAMES && iso !== "XK") { try { return NL_NAMES.of(iso) || c.n; } catch (e) { /* fallthrough */ } }
-    return c ? c.n : iso;
-  };
+  const fmtDate = (s, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }).format(dateObj(s));
+  const name = iso => (S.byId.get(iso) || { n: iso }).n;
+  const theName = iso => (THE.has(iso) ? "the " : "") + name(iso);
 
   // ---------------- colour ----------------
-  // diverging, colour-blind safe (orange <-> cyan), interpolated in OKLab
+  // diverging, colour-blind safe (orange <-> cyan), interpolated in OKLab. Mirrors scripts/build_pages.py
   const STOPS = ["#f0673a", "#c9784f", "#8a7f70", "#5b8fa0", "#4fcfe6"];
   const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const lin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -157,16 +56,13 @@
     const c = fromLab(LABS[j].map((v, k) => v + (LABS[j + 1][k] - v) * f));
     return `rgb(${c[0]},${c[1]},${c[2]})`;
   });
-  const colorOf = tone => {
-    const x = Math.max(-1, Math.min(1, (tone - S.norm) / SPAN));
-    return RAMP[Math.round((x + 1) * 50)];
-  };
+  const colorOf = tone => RAMP[Math.round((Math.max(-1, Math.min(1, (tone - S.norm) / SPAN)) + 1) * 50)];
 
   // ---------------- data ----------------
   const getJSON = async (url) => {
     for (let i = 0; i < 3; i++) {
       try {
-        const r = await fetch(url, { cache: "no-cache" });
+        const r = await fetch(url);
         if (r.ok) return r.json();
       } catch (e) { /* retry */ }
       await new Promise(res => setTimeout(res, 600 * (i + 1)));
@@ -174,7 +70,7 @@
     throw new Error("failed " + url);
   };
   const dayFile = date => {
-    if (!S.dayCache.has(date)) S.dayCache.set(date, getJSON(`data/days/${date}.json?v=${S.latest.updated}`).catch(() => null));
+    if (!S.dayCache.has(date)) S.dayCache.set(date, getJSON(`data/days/${date}.json?v=${encodeURIComponent(S.latest.updated)}`).catch(() => null));
     return S.dayCache.get(date);
   };
   const tone = (iso, i = S.idx) => {
@@ -183,6 +79,13 @@
     return c.t[i];
   };
   const nOf = (iso, i = S.idx) => (S.hist.countries[iso] ? S.hist.countries[iso].n[i] : 0);
+  const avgTone = (iso, from, to) => {
+    let s = 0, w = 0;
+    const c = S.hist.countries[iso];
+    if (!c) return null;
+    for (let j = Math.max(0, from); j <= to; j++) if (c.t[j] != null && c.n[j] >= MIN_N) { s += c.t[j] * c.n[j]; w += c.n[j]; }
+    return w ? { t: s / w, n: w } : null;
+  };
 
   // ---------------- map ----------------
   const vp = { k: 1, x: 0, y: 0 };
@@ -193,7 +96,6 @@
     $("#map").style.aspectRatio = `${g.w} / ${g.h}`;
     $("#sphere").setAttribute("d", g.sphere);
     $("#grat").setAttribute("d", g.grat);
-    const cg = $("#countries"), dg = $("#dots");
     const fragC = document.createDocumentFragment(), fragD = document.createDocumentFragment();
     for (const c of g.countries) {
       S.byId.set(c.id, c);
@@ -211,15 +113,13 @@
       }
       S.els.set(c.id, els);
     }
-    cg.appendChild(fragC);
-    dg.appendChild(fragD);
-    const list = $("#countryList");
-    list.innerHTML = "";
+    $("#countries").appendChild(fragC);
+    $("#dots").appendChild(fragD);
   }
 
   function fillSearch() {
-    const opts = [...S.byId.keys()].filter(id => S.hist.countries[id]).map(id => name(id)).sort((a, b) => a.localeCompare(b));
-    $("#countryList").innerHTML = opts.map(n => `<option value="${n}">`).join("");
+    const opts = [...S.byId.keys()].filter(id => S.hist.countries[id]).map(name).sort((a, b) => a.localeCompare(b));
+    $("#countryList").innerHTML = opts.map(n => `<option value="${esc(n)}">`).join("");
   }
 
   function paint() {
@@ -236,7 +136,6 @@
     $("#viewport").setAttribute("transform", `translate(${vp.x} ${vp.y}) scale(${vp.k})`);
     $("#map").classList.toggle("zoomed", vp.k > 1.01);
     $("#zoomReset").hidden = vp.k <= 1.01;
-    // keep dots a constant on-screen size
     const r = 2.4 / Math.sqrt(vp.k);
     for (const c of $("#dots").children) c.setAttribute("r", r);
     $("#dots").style.opacity = vp.k > 3.5 ? 0 : 1;
@@ -247,17 +146,15 @@
     vp.x = Math.min(0, Math.max(g.w - g.w * vp.k, vp.x));
     vp.y = Math.min(0, Math.max(g.h - g.h * vp.k, vp.y));
   }
-  function zoomAt(f, px, py, animate = true) {
+  function zoomAt(f, px, py) {
     const k0 = vp.k, k1 = Math.max(1, Math.min(12, k0 * f));
-    const target = { k: k1, x: px - (px - vp.x) * (k1 / k0), y: py - (py - vp.y) * (k1 / k0) };
-    animateVP(target, animate);
+    animateVP({ k: k1, x: px - (px - vp.x) * (k1 / k0), y: py - (py - vp.y) * (k1 / k0) });
   }
   let vpAnim = null;
-  function animateVP(target, animate = true) {
+  function animateVP(target) {
     const from = { ...vp };
-    const tmp = { ...vp };
-    Object.assign(vp, target); clampVP(); Object.assign(target, vp); Object.assign(vp, tmp);
-    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(vp, target); applyVP(); return; }
+    Object.assign(vp, target); clampVP(); Object.assign(target, vp); Object.assign(vp, from);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(vp, target); applyVP(); return; }
     cancelAnimationFrame(vpAnim);
     const t0 = performance.now(), dur = 420;
     const step = now => {
@@ -269,16 +166,15 @@
     vpAnim = requestAnimationFrame(step);
   }
   function svgPoint(evt) {
-    const svg = $("#mapSvg"), r = svg.getBoundingClientRect(), g = S.geo;
+    const r = $("#mapSvg").getBoundingClientRect(), g = S.geo;
     const s = Math.min(r.width / g.w, r.height / g.h);
-    const ox = (r.width - g.w * s) / 2, oy = (r.height - g.h * s) / 2;
-    return [(evt.clientX - r.left - ox) / s, (evt.clientY - r.top - oy) / s];
+    return [(evt.clientX - r.left - (r.width - g.w * s) / 2) / s, (evt.clientY - r.top - (r.height - g.h * s) / 2) / s];
   }
   function zoomToCountry(id) {
     const c = S.byId.get(id);
     if (!c) return;
     const g = S.geo;
-    // aim for the country's main landmass to fill ~3% of the map; big countries stay at full view
+    // main landmass fills ~6% of the map; big countries stay at full view
     const k = Math.min(5, Math.sqrt((0.06 * g.w * g.h) / Math.max(c.a, 0.5)));
     if (k < 1.6) { animateVP({ k: 1, x: 0, y: 0 }); return; }
     const r = $("#mapSvg").getBoundingClientRect();
@@ -290,8 +186,7 @@
     const svg = $("#mapSvg"), map = $("#map"), tip = $("#tip");
     const pointers = new Map();
     let drag = null, moved = false, pinch = null;
-
-    const idFrom = el => el && el.dataset ? el.dataset.id : null;
+    const idFrom = el => (el && el.dataset ? el.dataset.id : null);
 
     svg.addEventListener("pointerdown", e => {
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -309,8 +204,7 @@
       if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.clientX, e.clientY]);
       if (pinch && pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        const k1 = Math.max(1, Math.min(12, pinch.k * d / pinch.d));
+        const k1 = Math.max(1, Math.min(12, pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d));
         vp.k = k1;
         vp.x = pinch.mid[0] - (pinch.mid[0] - pinch.x) * (k1 / pinch.k);
         vp.y = pinch.mid[1] - (pinch.mid[1] - pinch.y) * (k1 / pinch.k);
@@ -318,7 +212,7 @@
         return;
       }
       if (drag) {
-        const r = svg.getBoundingClientRect(), s = S.geo.w / r.width;
+        const s = S.geo.w / svg.getBoundingClientRect().width;
         const dx = (e.clientX - drag.x) * s, dy = (e.clientY - drag.y) * s;
         if (Math.abs(dx) + Math.abs(dy) > 3 * s) { moved = true; map.classList.add("dragging"); }
         vp.x = drag.vx + dx; vp.y = drag.vy + dy; clampVP(); applyVP();
@@ -350,19 +244,16 @@
       if (!id) { tip.hidden = true; return; }
       const v = tone(id);
       const r = map.getBoundingClientRect();
-      tip.innerHTML = `<b>${name(id)}</b>` + (v == null ? `<span>${t("tipNo")}</span>`
-        : `<span><i style="background:${colorOf(v)}"></i>${t("tone")} ${fmtTone(v)} · ${fmtN(nOf(id))}</span>`);
+      tip.innerHTML = `<b>${esc(name(id))}</b>` + (v == null ? `<span>too little coverage</span>`
+        : `<span><i style="background:${colorOf(v)}"></i>tone ${fmtTone(v)} · ${fmtN(nOf(id))} mentions</span>`);
       tip.hidden = false;
-      const x = Math.max(90, Math.min(r.width - 90, e.clientX - r.left));
-      tip.style.left = x + "px";
+      tip.style.left = Math.max(100, Math.min(r.width - 100, e.clientX - r.left)) + "px";
       tip.style.top = Math.max(60, e.clientY - r.top) + "px";
     }
   }
 
   // ---------------- hero ----------------
-  function moodIndex(z) {
-    return z < -1.6 ? 0 : z < -0.75 ? 1 : z < -0.2 ? 2 : z < 0.35 ? 3 : z < 1.1 ? 4 : 5;
-  }
+  const moodIndex = z => (z < -1.6 ? 0 : z < -0.75 ? 1 : z < -0.2 ? 2 : z < 0.35 ? 3 : z < 1.1 ? 4 : 5);
   function globalStats() {
     const ts = S.hist.global.t;
     const mean = ts.reduce((a, b) => a + b, 0) / ts.length;
@@ -373,38 +264,37 @@
   function renderHero() {
     const i = S.idx, d = S.hist.dates[i], gt = S.hist.global.t[i], gn = S.hist.global.n[i];
     const { mean, sd } = globalStats();
-    const z = (gt - mean) / sd;
-    const word = t("moods")[moodIndex(z)];
+    const word = MOODS[moodIndex((gt - mean) / sd)];
     const isLatest = i === S.hist.dates.length - 1;
     $("#dateLong").textContent = fmtDate(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    $("#hl-pre").textContent = isLatest ? t("pre") : t("pre_past");
+    $("#hl-pre").textContent = isLatest ? "Today the planet feels" : "That day the planet felt";
     const w = $("#moodWord");
     if (word !== lastWord) {
       w.textContent = word;
       w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap");
       lastWord = word;
     }
-    const col = colorOf(S.norm + (gt - mean) * (SPAN / Math.max(sd * 2.2, 0.3)));
-    document.documentElement.style.setProperty("--mood", col);
+    document.documentElement.style.setProperty("--mood", colorOf(S.norm + (gt - mean) * (SPAN / Math.max(sd * 2.2, 0.3))));
     $("#globalTone").textContent = fmtTone(gt);
     $("#globalN").textContent = fmtN(gn);
     const diff = Math.round((gt - mean) * 100) / 100;
-    $("#globalCompare").textContent = t("vsNorm")(diff, S.hist.dates.length);
+    $("#globalCompare").textContent = diff === 0 ? `Right on its ${S.hist.dates.length}-day norm`
+      : `${fmtAbs(diff)} ${diff > 0 ? "brighter" : "darker"} than its ${S.hist.dates.length}-day norm`;
     spark($("#globalSpark"), S.hist.global.t, i, mean, 200, 44);
-    document.title = `${isLatest ? (S.lang === "nl" ? "Vandaag" : "Today") : fmtDate(d, { day: "numeric", month: "short" })}: ${word} · The Planet’s Mood`;
+    document.title = `${isLatest ? "Today the planet feels" : fmtDate(d, { day: "numeric", month: "short" }) + ": the planet felt"} ${word} · The Planet’s Mood`;
   }
 
-  function spark(svg, arr, idx, base, W, H) {
-    const vals = arr.map(v => (v == null ? null : v));
+  function spark(svg, vals, idx, base, W, H) {
     const nums = vals.filter(v => v != null);
     if (!nums.length) { svg.innerHTML = ""; return; }
     let lo = Math.min(...nums, base), hi = Math.max(...nums, base);
     if (hi - lo < 0.4) { const m = (hi + lo) / 2; lo = m - 0.2; hi = m + 0.2; }
     const X = i => (i / Math.max(1, vals.length - 1)) * W;
     const Y = v => H - 3 - ((v - lo) / (hi - lo)) * (H - 6);
-    let dLine = "", started = false;
+    let dLine = "", started = false, segs = 0;
     vals.forEach((v, i) => {
       if (v == null) { started = false; return; }
+      if (!started) segs++;
       dLine += (started ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1);
       started = true;
     });
@@ -412,10 +302,12 @@
     let lastI = vals.length - 1; while (vals[lastI] == null) lastI--;
     const area = `${dLine}L${X(lastI).toFixed(1)} ${H}L${X(firstI).toFixed(1)} ${H}Z`;
     const cur = vals[idx];
+    const sx = (svg.clientWidth || W) / W, sy = (svg.clientHeight || H) / H;
     svg.innerHTML = `<line class="base" x1="0" x2="${W}" y1="${Y(base).toFixed(1)}" y2="${Y(base).toFixed(1)}"/>` +
-      (dLine.split("M").length === 2 ? `<path class="area" d="${area}"/>` : "") +
+      (segs === 1 ? `<path class="area" d="${area}"/>` : "") +
       `<path class="ln" d="${dLine}"/>` +
-      (cur != null ? `<ellipse class="now" cx="${X(idx).toFixed(1)}" cy="${Y(cur).toFixed(1)}" rx="${(3 * W / svg.clientWidth || 3).toFixed(2)}" ry="3"/>` : "");
+      `<line class="cursor" x1="${X(idx).toFixed(1)}" x2="${X(idx).toFixed(1)}" y1="0" y2="${H}"/>` +
+      (cur != null ? `<ellipse class="now" cx="${X(idx).toFixed(1)}" cy="${Y(cur).toFixed(1)}" rx="${(3.2 / sx).toFixed(2)}" ry="${(3.2 / sy).toFixed(2)}"/>` : "");
   }
 
   // ---------------- ranks ----------------
@@ -427,49 +319,88 @@
     }
     return out.sort((a, b) => b[1] - a[1]);
   }
+  function shifts(i = S.idx) {
+    // this week vs the week before, both article-weighted, for well-covered countries
+    if (i < 13) return [];
+    const out = [];
+    for (const iso in S.hist.countries) {
+      if (!S.byId.has(iso)) continue;
+      const a = avgTone(iso, i - 6, i), b = avgTone(iso, i - 13, i - 7);
+      if (a && b && a.n >= RANK_N * 7 && b.n >= RANK_N * 7) out.push([iso, a.t - b.t, a.t]);
+    }
+    return out.sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
+  }
+  const bar = (v, x) => `<span class="rk-bar" aria-hidden="true"><i style="width:${(Math.max(0.04, Math.min(1, x)) * 100).toFixed(0)}%;background:${colorOf(v)}"></i></span>`;
   function renderRanks() {
     const r = ranked();
-    const row = ([iso, v]) => {
-      const x = Math.max(0.04, Math.min(1, Math.abs(v - S.norm) / (SPAN * 2.6)));
-      return `<li><button type="button" data-id="${iso}"><span class="rk-name">${name(iso)}</span><span class="rk-val">${fmtTone(v)}<span class="rk-bar" aria-hidden="true"><i style="width:${(x * 100).toFixed(0)}%;background:${colorOf(v)}"></i></span></span></button></li>`;
-    };
+    const row = ([iso, v]) => `<li><button type="button" data-id="${iso}"><span class="rk-name">${esc(name(iso))}</span><span class="rk-val">${fmtTone(v)}${bar(v, Math.abs(v - S.norm) / (SPAN * 2.6))}</span></button></li>`;
     $("#topList").innerHTML = r.slice(0, 5).map(row).join("");
     $("#bottomList").innerHTML = r.slice(-5).reverse().map(row).join("");
+    const sh = shifts().slice(0, 5);
+    $("#shiftCol").hidden = !sh.length;
+    $("#shiftList").innerHTML = sh.map(([iso, d]) =>
+      `<li><button type="button" data-id="${iso}"><span class="rk-name">${esc(name(iso))}</span><span class="rk-val"><span class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${fmtAbs(d)}</span>${bar(S.norm + Math.sign(d) * SPAN, Math.abs(d) / 5)}</span></button></li>`).join("");
+  }
+
+  // ---------------- stories of the day ----------------
+  async function renderDayStories() {
+    const date = S.hist.dates[S.idx];
+    const box = $("#dayStories");
+    const day = await dayFile(date);
+    if (S.hist.dates[S.idx] !== date) return;
+    const g = day && day.global;
+    if (!g || !g.b || !g.d) { box.hidden = true; return; }
+    box.hidden = false;
+    const card = (s, kind) => {
+      const [title, url, dom, tn, , iso] = s;
+      return `<article class="ds-card ds-${kind}">
+        <p class="ds-kicker"><span class="rk-dot rk-${kind}" aria-hidden="true"></span>${kind === "bright" ? "The brightest story" : "The darkest story"}</p>
+        <a class="ds-title" href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(title)}</a>
+        <p class="ds-meta"><i style="background:${colorOf(tn)}"></i>tone ${fmtTone(tn)} · ${esc(dom)}${iso && S.byId.has(iso) ? ` · <button type="button" class="ds-country" data-id="${iso}">${esc(name(iso))}</button>` : ""}</p>
+      </article>`;
+    };
+    $("#dsCards").innerHTML = card(g.b, "bright") + card(g.d, "dark");
+    $("#dsDate").textContent = S.idx === S.hist.dates.length - 1 ? "today" : "on " + fmtDate(date, { day: "numeric", month: "long" });
   }
 
   // ---------------- panel ----------------
+  function placePanel() {
+    if (innerWidth < 1100) return;
+    const m = $("#map");
+    document.documentElement.style.setProperty("--panel-top", (m.offsetTop + 12) + "px");
+    document.documentElement.style.setProperty("--panel-max", (m.offsetHeight - 24) + "px");
+  }
   async function renderPanel() {
     const p = $("#panel");
+    for (const [k, els] of S.els) for (const el of els) el.classList.toggle("sel", k === S.sel);
     if (!S.sel) { p.hidden = true; $("#map").classList.remove("has-sel"); $("#selOutline").setAttribute("d", ""); return; }
     const id = S.sel, i = S.idx, c = S.hist.countries[id];
     p.hidden = false;
     $("#map").classList.add("has-sel");
-    for (const [k, els] of S.els) for (const el of els) el.classList.toggle("sel", k === id);
     const els = S.els.get(id);
-    $("#selOutline").setAttribute("d", els && els[0].getAttribute("d") || "");
+    $("#selOutline").setAttribute("d", (els && els[0].getAttribute("d")) || "");
     placePanel();
 
     $("#pName").textContent = name(id);
-    const v = tone(id);
-    const gt = S.hist.global.t[i];
+    const v = tone(id), gt = S.hist.global.t[i];
     $("#pSwatch").style.background = v == null ? "repeating-linear-gradient(45deg,var(--nodata) 0 4px,#2a333f 4px 6px)" : colorOf(v);
     $("#pTone").textContent = v == null ? "–" : fmtTone(v);
-    $("#pVsWorld").textContent = v == null ? t("nodataPanel") : t("vsWorld")(Math.round((v - gt) * 100) / 100);
-    // trend vs previous 7 days
-    let prev = [];
-    for (let j = Math.max(0, i - 7); j < i; j++) { const tv = tone(id, j); if (tv != null) prev.push(tv); }
+    const rel = v == null ? 0 : Math.round((v - gt) * 100) / 100;
+    $("#pVsWorld").textContent = v == null ? "Too little coverage that day to say much"
+      : `${fmtAbs(rel)} ${rel >= 0 ? "brighter" : "darker"} than the world that day`;
+    const prev = avgTone(id, i - 7, i - 1);
     const tr = $("#pTrend");
-    if (v != null && prev.length >= 3) {
-      const d = v - prev.reduce((a, b) => a + b, 0) / prev.length;
+    if (v != null && prev) {
+      const d = v - prev.t;
       tr.innerHTML = `<span class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${fmtAbs(d)}</span>`;
     } else tr.textContent = "–";
-    $("#pN").textContent = c ? nf(c.n[i]) : "0";
+    $("#pN").textContent = c ? nf0.format(c.n[i]) : "0";
     const rk = ranked(), pos = rk.findIndex(x => x[0] === id);
-    $("#pRank").textContent = pos >= 0 ? t("rankOf")(pos + 1, rk.length) : t("noRank");
+    $("#pRank").textContent = pos >= 0 ? `${pos + 1} of ${rk.length}` : "not ranked";
     if (c) {
       const series = c.t.map((x, j) => (c.n[j] >= MIN_N ? x : null));
       spark($("#pSpark"), series, i, S.norm, 300, 60);
-      $("#pSparkLabel").textContent = t("spark")(series.length);
+      $("#pSparkLabel").textContent = `Tone over ${series.length} days · dashed line: world norm`;
     }
     $("#pConf").textContent = "…";
     $("#pStories").innerHTML = "";
@@ -477,61 +408,47 @@
     const day = await dayFile(date);
     if (S.sel !== id || S.hist.dates[S.idx] !== date) return;
     const dc = day && day.countries[id];
-    $("#pConf").textContent = dc ? nf(dc.c * 100, { maximumFractionDigits: 0 }) + "%" : "–";
+    $("#pConf").textContent = dc ? Math.round(dc.c * 100) + "%" : "–";
     $("#pStories").innerHTML = storiesHTML(dc);
   }
-  function placePanel() {
-    if (innerWidth < 1100) return;
-    const m = $("#map");
-    document.documentElement.style.setProperty("--panel-top", (m.offsetTop + 10) + "px");
-    document.documentElement.style.setProperty("--panel-max", (m.offsetHeight - 20) + "px");
-  }
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  const safeUrl = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
+  const safeUrl = u => (/^https?:\/\//i.test(u) ? esc(u) : "#");
   function storyLi(s) {
     const [title, url, dom, tn] = s;
-    return `<li><a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer nofollow"><span class="st-t">${esc(title)}</span><span class="st-meta"><i style="background:${colorOf(tn)}"></i>${esc(dom)} · ${t("tone")} ${fmtTone(tn)}</span></a></li>`;
+    return `<li><a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer nofollow"><span class="st-t">${esc(title)}</span><span class="st-meta"><i style="background:${colorOf(tn)}"></i>${esc(dom)} · tone ${fmtTone(tn)}</span></a></li>`;
   }
   function storiesHTML(dc) {
-    if (!dc || (!dc.h?.length && !dc.b)) return `<p class="st-note">${t("noStories")}</p>`;
+    if (!dc || (!(dc.h && dc.h.length) && !dc.b)) return `<p class="st-note">No stories available for this day.</p>`;
     let h = `<div class="stories">`;
-    if (dc.h?.length) h += `<h3>${t("mostCovered")}</h3><ul>${dc.h.map(storyLi).join("")}</ul>`;
-    if (dc.b && dc.d && dc.b[1] !== dc.d[1]) {
-      h += `<h3>${t("brightStory")}</h3><ul>${storyLi(dc.b)}</ul><h3>${t("darkStory")}</h3><ul>${storyLi(dc.d)}</ul>`;
-    }
-    return h + `<p class="st-note">${t("storyNote")}</p></div>`;
+    if (dc.h && dc.h.length) h += `<h3>Most covered</h3><ul>${dc.h.map(storyLi).join("")}</ul>`;
+    if (dc.b && dc.d && dc.b[1] !== dc.d[1]) h += `<h3>Brightest</h3><ul>${storyLi(dc.b)}</ul><h3>Darkest</h3><ul>${storyLi(dc.d)}</ul>`;
+    return h + `<p class="st-note">Headlines are rebuilt from each article’s web address and link to the original publisher.</p></div>`;
   }
 
   // ---------------- state <-> url ----------------
   function syncURL() {
-    const u = new URL(location.href);
-    u.pathname = new URL(BASE).pathname;
-    const isLatest = S.idx === S.hist.dates.length - 1;
-    u.searchParams.delete("date"); u.searchParams.delete("country"); u.searchParams.delete("lang");
-    if (!isLatest) u.searchParams.set("date", S.hist.dates[S.idx]);
+    const u = new URL(BASE);
+    if (S.idx !== S.hist.dates.length - 1) u.searchParams.set("date", S.hist.dates[S.idx]);
     if (S.sel) u.searchParams.set("country", S.sel.toLowerCase());
-    if (S.lang !== "en") u.searchParams.set("lang", S.lang);
-    history.replaceState(null, "", u.pathname + u.search + u.hash);
+    history.replaceState(null, "", u.pathname + u.search + location.hash);
   }
   function shareURL(withCountry) {
-    const d = S.hist.dates[S.idx];
-    const isLatest = S.idx === S.hist.dates.length - 1;
-    let u;
-    if (withCountry && S.sel) u = `${BASE}c/${S.sel.toLowerCase()}/` + (isLatest ? "" : `?date=${d}`);
-    else u = isLatest ? BASE : `${BASE}d/${d}/`;
-    if (S.lang !== "en") u += (u.includes("?") ? "&" : "?") + "lang=" + S.lang;
-    return u;
+    const d = S.hist.dates[S.idx], isLatest = S.idx === S.hist.dates.length - 1;
+    if (withCountry && S.sel) return `${SHARE_BASE}c/${S.sel.toLowerCase()}/` + (isLatest ? "" : `?date=${d}`);
+    return isLatest ? SHARE_BASE : `${SHARE_BASE}d/${d}/`;
   }
   async function share(withCountry) {
     const url = shareURL(withCountry);
+    const isLatest = S.idx === S.hist.dates.length - 1;
+    const v = S.sel ? tone(S.sel) : null;
     const text = withCountry && S.sel
-      ? t("shareCountry")(name(S.sel), tone(S.sel) == null ? "–" : `${t("tone")} ${fmtTone(tone(S.sel))}`)
-      : t("shareText")($("#moodWord").textContent);
+      ? `How the world’s news talks about ${theName(S.sel)}${isLatest ? " today" : ""}: ${v == null ? "too little coverage" : "tone " + fmtTone(v)}.`
+      : `${isLatest ? "Today the planet feels" : "On " + fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "long" }) + " the planet felt"} ${$("#moodWord").textContent}. The tone of the world’s news, country by country:`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: "The Planet’s Mood", text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); toast(t("copied")); }
-    catch (e) { prompt("", url); }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied"); }
+    catch (e) { prompt("Copy this link", url); }
   }
   let toastT;
   function toast(msg) {
@@ -545,17 +462,17 @@
     const sl = $("#dateSlider");
     sl.value = S.idx;
     sl.style.setProperty("--p", (S.idx / Math.max(1, S.hist.dates.length - 1)) * 100 + "%");
+    sl.setAttribute("aria-valuetext", fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "long", year: "numeric" }));
     $("#dateShort").textContent = fmtDate(S.hist.dates[S.idx], { day: "numeric", month: "short" });
     paint(); renderHero(); renderRanks();
-    if (!fromPlay) { renderPanel(); syncURL(); } else if (S.sel) renderPanelLite();
+    if (!fromPlay) { renderPanel(); renderDayStories(); syncURL(); }
+    else if (S.sel) {
+      const v = tone(S.sel);
+      $("#pSwatch").style.background = v == null ? "var(--nodata)" : colorOf(v);
+      $("#pTone").textContent = v == null ? "–" : fmtTone(v);
+    }
     const d = S.hist.dates[S.idx];
     $("#ogLink").href = S.idx === S.hist.dates.length - 1 ? "og/latest.png" : `og/${d}.png`;
-  }
-  function renderPanelLite() {
-    // during playback: update numbers, skip story fetches
-    const id = S.sel, v = tone(id);
-    $("#pSwatch").style.background = v == null ? "var(--nodata)" : colorOf(v);
-    $("#pTone").textContent = v == null ? "–" : fmtTone(v);
   }
   function select(id, { from } = {}) {
     S.sel = id;
@@ -566,114 +483,98 @@
   function play() {
     if (S.playing) { stop(); return; }
     S.playing = true;
-    const b = $("#play"); b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", t("pause"));
+    const b = $("#play"); b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", "Pause");
     let i = S.idx >= S.hist.dates.length - 1 ? Math.max(0, S.hist.dates.length - 30) : S.idx;
     setDate(i, { fromPlay: true });
     S.timer = setInterval(() => {
       i++;
       if (i >= S.hist.dates.length) { stop(); setDate(S.hist.dates.length - 1); return; }
       setDate(i, { fromPlay: true });
-    }, 420);
+    }, 380);
   }
   function stop() {
     S.playing = false; clearInterval(S.timer);
-    const b = $("#play"); b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", t("play"));
-    renderPanel(); syncURL();
+    const b = $("#play"); b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Play the last 30 days");
+    renderPanel(); renderDayStories(); syncURL();
   }
 
-  function setLang(l) {
-    S.lang = T[l] ? l : "en";
-    document.documentElement.lang = S.lang;
-    try { localStorage.setItem("pm-lang", S.lang); } catch (e) { /* private mode */ }
-    document.querySelectorAll("[data-i18n]").forEach(el => { const v = T[S.lang][el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
-    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
-    $("#howText").innerHTML = t("how");
-    if (S.hist) $("#howText .norm-val").textContent = fmtTone(S.norm);
-    $("#footText").innerHTML = t("footer");
-    $("#play").setAttribute("aria-label", S.playing ? t("pause") : t("play"));
-    if (S.hist) {
-      lastWord = "";
-      fillSearch();
-      setDate(S.idx);
-      $("#dateFirst").textContent = fmtDate(S.hist.dates[0], { day: "numeric", month: "short" });
-      $("#dateLast").textContent = fmtDate(S.hist.dates.at(-1), { day: "numeric", month: "short" });
-      $("#updated").textContent = new Intl.DateTimeFormat(S.lang === "nl" ? "nl-NL" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(S.latest.updated.replace("Z", ":00Z"))) + " UTC";
+  function staleNotice() {
+    const days = Math.floor((Date.now() - dateObj(S.latest.date)) / 864e5);
+    if (days >= 3) {
+      const el = $("#stale");
+      el.hidden = false;
+      el.textContent = `GDELT hasn’t published new data since ${fmtDate(S.latest.date, { day: "numeric", month: "long" })}. The map shows the latest day available.`;
     }
   }
 
   function legend() {
     const stops = [];
     for (let i = 0; i <= 10; i++) stops.push(RAMP[i * 10]);
-    document.documentElement.style.setProperty("--grad", stops.join(","));
     $(".legend-bar").style.background = `linear-gradient(90deg, ${stops.join(",")})`;
   }
 
   // ---------------- boot ----------------
   async function boot() {
     const q = new URLSearchParams(location.search);
-    let lang = q.get("lang");
-    if (!lang) { try { lang = localStorage.getItem("pm-lang"); } catch (e) { /* ignore */ } }
-    if (!lang) lang = (navigator.language || "").toLowerCase().startsWith("nl") ? "nl" : "en";
-    setLang(lang);
-    legend();
-
     try {
       const geoP = getJSON("data/geo.json?v=2");
-      S.latest = await getJSON("data/latest.json");
-      const v = encodeURIComponent(S.latest.updated);
-      [S.geo, S.hist] = await Promise.all([geoP, getJSON(`data/history.json?v=${v}`)]);
+      S.latest = await getJSON(`data/latest.json?t=${Math.floor(Date.now() / 6e5)}`);
+      [S.geo, S.hist] = await Promise.all([geoP, getJSON(`data/history.json?v=${encodeURIComponent(S.latest.updated)}`)]);
     } catch (e) {
-      $("#loading").lastElementChild.textContent = S.lang === "nl" ? "Kon de data niet laden. Probeer het later opnieuw." : "Could not load the data. Please try again later.";
+      $("#loading").lastElementChild.textContent = "Could not load the data. Please try again in a minute.";
       $("#loading").firstElementChild.style.display = "none";
       return;
     }
     S.norm = globalStats().mean;
     buildMap();
     setupInteractions();
+    legend();
+    fillSearch();
 
     const sl = $("#dateSlider");
     sl.max = S.hist.dates.length - 1;
-    let idx = S.hist.dates.length - 1;
     const qd = q.get("date");
-    if (qd && S.hist.dates.includes(qd)) idx = S.hist.dates.indexOf(qd);
-    S.idx = idx;
+    S.idx = qd && S.hist.dates.includes(qd) ? S.hist.dates.indexOf(qd) : S.hist.dates.length - 1;
     const qc = (q.get("country") || "").toUpperCase();
     if (qc && S.byId.has(qc)) S.sel = qc;
-
-    setLang(S.lang);
+    $("#dateFirst").textContent = fmtDate(S.hist.dates[0], { day: "numeric", month: "short" });
+    $("#dateLast").textContent = fmtDate(S.hist.dates.at(-1), { day: "numeric", month: "short" });
+    $("#updated").textContent = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(S.latest.updated.replace("Z", ":00Z"))) + " UTC";
+    document.querySelectorAll(".norm-val").forEach(el => { el.textContent = fmtTone(S.norm); });
+    document.querySelectorAll(".ndays").forEach(el => { el.textContent = S.hist.dates.length; });
+    staleNotice();
+    setDate(S.idx);
     requestAnimationFrame(() => $("#loading").classList.add("done"));
-    if (S.sel) { setTimeout(() => zoomToCountry(S.sel), 300); }
+    if (S.sel) setTimeout(() => zoomToCountry(S.sel), 250);
 
     sl.addEventListener("input", () => { if (S.playing) stop(); setDate(+sl.value); });
     $("#play").onclick = play;
     $("#panelClose").onclick = () => select(null);
     $("#shareBtn").onclick = () => share(false);
     $("#pShare").onclick = () => share(true);
-    document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { setLang(b.dataset.lang); syncURL(); });
-    for (const id of ["topList", "bottomList"]) {
-      $("#" + id).addEventListener("click", e => {
-        const b = e.target.closest("button[data-id]");
-        if (b) { select(b.dataset.id, { from: "list" }); }
-      });
-    }
+    document.addEventListener("click", e => {
+      const b = e.target.closest("button[data-id]");
+      if (b && b.closest(".rank-list, .ds-card")) select(b.dataset.id, { from: "list" });
+    });
     const search = $("#search");
     const trySearch = () => {
       const v = search.value.trim().toLowerCase();
       if (!v) return;
-      const hit = [...S.byId.keys()].find(id => name(id).toLowerCase() === v || S.byId.get(id).n.toLowerCase() === v || id.toLowerCase() === v);
-      if (hit) { select(hit, { from: "list" }); search.blur(); }
+      const ids = [...S.byId.keys()].filter(id => S.hist.countries[id]);
+      const hit = ids.find(id => name(id).toLowerCase() === v || id.toLowerCase() === v) || ids.find(id => name(id).toLowerCase().startsWith(v));
+      if (hit) { select(hit, { from: "list" }); search.value = name(hit); search.blur(); }
     };
     search.addEventListener("change", trySearch);
     search.addEventListener("keydown", e => { if (e.key === "Enter") trySearch(); });
     document.addEventListener("keydown", e => {
-      if (e.target.matches("input")) return;
+      if (e.target.matches("input, textarea")) return;
       if (e.key === "Escape" && S.sel) select(null);
-      if (e.key === "ArrowLeft" && !e.target.matches("input,button")) setDate(S.idx - 1);
-      if (e.key === "ArrowRight" && !e.target.matches("input,button")) setDate(S.idx + 1);
+      if (e.target.matches("button, a")) return;
+      if (e.key === "ArrowLeft") setDate(S.idx - 1);
+      if (e.key === "ArrowRight") setDate(S.idx + 1);
     });
     addEventListener("resize", placePanel);
-    // warm the cache for the current day so the panel opens instantly
-    dayFile(S.hist.dates[S.idx]);
   }
+
   boot();
 })();
