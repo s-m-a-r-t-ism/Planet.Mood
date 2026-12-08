@@ -1,6 +1,6 @@
-@font-face { font-family: "Instrument Serif"; src: url(fonts/serif-400.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url(fonts/serif-400i.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Instrument Sans"; src: url(fonts/sans-var.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url(fonts/sourceserif-var.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url(fonts/sourceserif-italic-var.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url(fonts/franklin-var.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -17,8 +17,8 @@
   --dark-end: #f0673a;
   --bright-end: #4fcfe6;
   --mood: #8d877d;
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Libre Franklin", "Franklin Gothic Medium", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --gutter: clamp(16px, 4vw, 48px);
   --radius: 14px;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -73,9 +73,10 @@ main { max-width: 1440px; margin: 0 auto; }
 .headline {
   margin: 0;
   font-family: var(--serif); font-weight: 400;
-  font-size: clamp(2.6rem, 9.2vw, 6.6rem);
-  line-height: .98; letter-spacing: -.018em;
-  max-width: 14ch;
+  font-size: clamp(2.3rem, 7.6vw, 5.4rem);
+  line-height: 1.02; letter-spacing: -.022em;
+  font-optical-sizing: auto;
+  max-width: 15ch;
   text-wrap: balance;
 }
 .mood-word {

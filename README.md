@@ -45,4 +45,4 @@ All paths are relative, so the site works both at the domain root and under `/Pl
 
 - News data: The GDELT Project, used under its open terms of use (attribution).
 - Country shapes: Natural Earth (public domain) via [world-atlas](https://github.com/topojson/world-atlas).
-- Fonts: Instrument Serif and Instrument Sans, SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
+- Fonts: Source Serif 4 (Adobe) and Libre Franklin, SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).

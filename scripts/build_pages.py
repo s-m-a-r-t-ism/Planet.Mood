@@ -115,9 +115,9 @@ def font(name, size):
     key = (name, size)
     if key not in _fonts:
         f = ImageFont.truetype(str(FONTS / name), size)
-        if name == "InstrumentSans.ttf":
+        if name == "LibreFranklin.ttf":
             try:
-                f.set_variation_by_axes([100, 500])
+                f.set_variation_by_axes([450])
             except Exception:
                 pass
         _fonts[key] = f
@@ -149,7 +149,7 @@ def ranked(hist, i, names):
 def legend(dr, lx, ly, lw):
     for i in range(lw):
         dr.line([(lx + i, ly), (lx + i, ly + 8 * SS)], fill=RAMP[round(i / (lw - 1) * 100)])
-    tiny = font("InstrumentSans.ttf", 17 * SS)
+    tiny = font("LibreFranklin.ttf", 17 * SS)
     dr.text((lx, ly + 16 * SS), "darker", font=tiny, fill=MUTED)
     dr.text((lx + lw, ly + 16 * SS), "brighter", font=tiny, fill=MUTED, anchor="ra")
 
@@ -190,11 +190,11 @@ def render_world(geo, shapes, hist, idx, names, out):
         for r in rings:
             dr.polygon([(ox + x * s, oy + y * s) for x, y in r], fill=fill, outline=BG, width=1)
 
-    serif = font("InstrumentSerif-Regular.ttf", 78 * SS)
-    italic = font("InstrumentSerif-Italic.ttf", 78 * SS)
-    small = font("InstrumentSans.ttf", 22 * SS)
-    brand = font("InstrumentSerif-Regular.ttf", 30 * SS)
-    tiny = font("InstrumentSans.ttf", 17 * SS)
+    serif = font("SourceSerif4Display-Regular.ttf", 78 * SS)
+    italic = font("SourceSerif4Display-Italic.ttf", 78 * SS)
+    small = font("LibreFranklin.ttf", 22 * SS)
+    brand = font("SourceSerif4Display-Regular.ttf", 30 * SS)
+    tiny = font("LibreFranklin.ttf", 17 * SS)
     x0, y0 = 64 * SS, 46 * SS
     dr.text((x0, y0), "The Planet’s Mood", font=brand, fill=INK)
     dr.text((W - 64 * SS, y0 + 10 * SS), f"{long_date(hist['dates'][idx])}  ·  the tone of the world’s news",
@@ -205,10 +205,10 @@ def render_world(geo, shapes, hist, idx, names, out):
     pre = ("Today the planet feels " if fresh else
            f"On {d.strftime('%A')} the planet felt " if latest else "That day the planet felt ")
     size = 78
-    while size > 48 and dr.textlength(pre + word + ".", font=font("InstrumentSerif-Regular.ttf", size * SS)) > W - 128 * SS:
+    while size > 48 and dr.textlength(pre + word + ".", font=font("SourceSerif4Display-Regular.ttf", size * SS)) > W - 128 * SS:
         size -= 2
-    serif = font("InstrumentSerif-Regular.ttf", size * SS)
-    italic = font("InstrumentSerif-Italic.ttf", size * SS)
+    serif = font("SourceSerif4Display-Regular.ttf", size * SS)
+    italic = font("SourceSerif4Display-Italic.ttf", size * SS)
     y1 = 100 * SS + (78 - size) * SS // 2
     dr.text((x0, y1), pre, font=serif, fill=INK)
     wp = dr.textlength(pre, font=serif)
@@ -273,13 +273,13 @@ def render_country(geo, shapes, hist, iso, names, out):
     dr.rectangle([0, 0, cx0 - 1, H], fill=BG)  # keep the text side clean
 
     x0 = 64 * SS
-    dr.text((x0, 46 * SS), "The Planet’s Mood", font=font("InstrumentSerif-Regular.ttf", 30 * SS), fill=INK)
-    dr.text((x0, 120 * SS), "How the world’s news talks about", font=font("InstrumentSans.ttf", 24 * SS), fill=MUTED)
+    dr.text((x0, 46 * SS), "The Planet’s Mood", font=font("SourceSerif4Display-Regular.ttf", 30 * SS), fill=INK)
+    dr.text((x0, 120 * SS), "How the world’s news talks about", font=font("LibreFranklin.ttf", 24 * SS), fill=MUTED)
     nm = ("the " + names[iso]) if iso in THE else names[iso]
-    f = fit_text(dr, nm, "InstrumentSerif-Regular.ttf", 92, 480 * SS)
+    f = fit_text(dr, nm, "SourceSerif4Display-Regular.ttf", 92, 480 * SS)
     dr.text((x0, 150 * SS), nm, font=f, fill=INK)
-    big = font("InstrumentSans.ttf", 64 * SS)
-    small = font("InstrumentSans.ttf", 22 * SS)
+    big = font("LibreFranklin.ttf", 64 * SS)
+    small = font("LibreFranklin.ttf", 22 * SS)
     y = 290 * SS
     if t is not None:
         dr.rounded_rectangle([x0, y + 10 * SS, x0 + 52 * SS, y + 62 * SS], radius=12 * SS, fill=color(t, mean))
@@ -327,8 +327,8 @@ def render_country(geo, shapes, hist, iso, names, out):
             px, py = X(len(vals) - 1), Y(vals[-1])
             dr.ellipse([px - 5 * SS, py - 5 * SS, px + 5 * SS, py + 5 * SS], fill=INK)
         dr.text((sx, sy + sh + 12 * SS), "last 60 days  ·  dashed line: world norm",
-                font=font("InstrumentSans.ttf", 16 * SS), fill=MUTED)
-    dr.text((x0, H - 50 * SS), HOST, font=font("InstrumentSans.ttf", 17 * SS), fill=MUTED)
+                font=font("LibreFranklin.ttf", 16 * SS), fill=MUTED)
+    dr.text((x0, H - 50 * SS), HOST, font=font("LibreFranklin.ttf", 17 * SS), fill=MUTED)
     finish(img, out)
 
 
